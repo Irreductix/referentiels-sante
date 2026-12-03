@@ -65,7 +65,7 @@ cette date, celui du mois précédent, dont le nom figure dans
 `MENTION-SOURCE.txt`. La dernière archive de chacun reste toujours à la même
 adresse :
 
-- FINESS+ : <https://github.com/Irreductix/referentiels-sante/releases/download/donnees-du-mois/finess.zip>
+- FINESS+ : <https://github.com/Irreductix/referentiels-sante/releases/download/donnees-du-mois/finess.zip> ; chacun de ses fichiers CSV est aussi publié seul, à l'adresse `.../donnees-du-mois/finess-<nom>.csv`, par exemple <https://github.com/Irreductix/referentiels-sante/releases/download/donnees-du-mois/finess-etablissements.csv> et <https://github.com/Irreductix/referentiels-sante/releases/download/donnees-du-mois/finess-activites.csv>
 - médicaments : <https://github.com/Irreductix/referentiels-sante/releases/download/donnees-du-mois/bdpm.zip>
 - NGAP : <https://github.com/Irreductix/referentiels-sante/releases/download/donnees-du-mois/ngap.zip>, refaite à chaque version du document obtenue de l'Assurance Maladie ; sa date de version est dans `MENTION-SOURCE.txt`
 

@@ -78,8 +78,9 @@ jobs:
             echo "La release $etiquette existe déjà : elle est conservée telle quelle."
             taille_mois=$(gh release view "$etiquette" --json assets --jq ".assets[] | select(.name == \"${etiquette}.zip\") | .size")
             taille_fixe=$(gh release view "$STABLE" --json assets --jq '.assets[] | select(.name == "finess.zip") | .size')
-            if [ -n "$taille_mois" ] && [ "$taille_mois" = "$taille_fixe" ]; then
-              echo "L'adresse fixe sert déjà cette archive."
+            fichiers_seuls=$(gh release view "$STABLE" --json assets --jq '[.assets[] | select(.name == "finess-etablissements.csv")] | length')
+            if [ -n "$taille_mois" ] && [ "$taille_mois" = "$taille_fixe" ] && [ "$fichiers_seuls" = "1" ]; then
+              echo "L'adresse fixe sert déjà cette archive et ses fichiers un par un."
               exit 0
             fi
             gh release download "$etiquette" --pattern "${etiquette}.zip" --dir sortie --clobber
@@ -126,6 +127,17 @@ jobs:
             fi
           fi
           bash .github/scripts/remplacer-piece.sh "$STABLE" "$archive" finess.zip
+          # Chaque fichier CSV de l'archive aussi, seul, à l'adresse fixe finess-<nom>.csv,
+          # pour qui n'en veut qu'un. La mention de la source l'accompagne.
+          seuls=sortie/finess-seuls
+          rm -rf "$seuls" && mkdir -p "$seuls"
+          unzip -q -o "$archive" '*.csv' MENTION-SOURCE.txt -d "$seuls"
+          : > sortie/finess-seuls.txt
+          for f in "$seuls"/*.csv "$seuls"/MENTION-SOURCE.txt; do
+            nom="finess-$(basename "$f")"
+            bash .github/scripts/remplacer-piece.sh "$STABLE" "$f" "$nom"
+            echo "$nom" >> sortie/finess-seuls.txt
+          done
           if [ -f sortie/index-finess.csv.gz ]; then
             for f in index-finess.csv.gz index-finess.json controle-finess-hors-ligne.zip index-extraction.csv.gz extraire-finess-hors-ligne.zip; do
               bash .github/scripts/remplacer-piece.sh "$STABLE" "sortie/$f" "$f"
@@ -209,6 +221,35 @@ jobs:
               "FINESS en CSV, archive du mois (zip, toujours la dernière version)" \
               "Instantané mensuel ${instantane}, produit par l'ANS le ${produit}, converti le ${aujourdhui}. Même adresse chaque mois : le fichier est remplacé le 2." \
               "https://irreductix.fr/telecharger/finess.zip"
+          fi
+          # Une ressource par fichier CSV publié seul : créée la première fois, mise à jour ensuite.
+          # Elle est retrouvée par son adresse, qui ne change jamais.
+          ressource() {
+            corps=$(node -e "const [t, d, u] = process.argv.slice(1); console.log(JSON.stringify({ title: t, description: d, url: u, filetype: 'remote', format: 'csv', type: 'main' }))" "$2" "$3" "$4")
+            id=$(curl -fsS "https://www.data.gouv.fr/api/1/datasets/$1/" | node -e "let s = ''; process.stdin.on('data', (d) => s += d).on('end', () => { const r = JSON.parse(s).resources.find((x) => x.url === process.argv[1]); console.log(r ? r.id : ''); })" "$4")
+            if [ -n "$id" ]; then
+              curl -fsS -X PUT "https://www.data.gouv.fr/api/1/datasets/$1/resources/$id/" -H "X-API-KEY: $DATAGOUV_API_KEY" -H "Content-Type: application/json" --data "$corps" > /dev/null && echo "ressource mise à jour : $2"
+            else
+              curl -fsS -X POST "https://www.data.gouv.fr/api/1/datasets/$1/resources/" -H "X-API-KEY: $DATAGOUV_API_KEY" -H "Content-Type: application/json" --data "$corps" > /dev/null && echo "ressource créée : $2"
+            fi
+          }
+          if [ -f sortie/finess-seuls.txt ]; then
+            base="https://github.com/${GITHUB_REPOSITORY}/releases/download/${STABLE}"
+            while read -r nom; do
+              case "$nom" in
+                finess-etablissements.csv) quoi="Établissements, un par ligne : identité, adresse, coordonnées, catégorie, entité juridique, avec les libellés des codes" ;;
+                finess-activites.csv) quoi="Activités de soins, équipements matériels lourds et autres autorisations, une par ligne" ;;
+                finess-entites-juridiques.csv) quoi="Entités juridiques, une par ligne" ;;
+                finess-etablissements-format-historique.csv) quoi="Établissements dans les colonnes de l'ancienne extraction Etalab, pour les traitements qui l'attendent" ;;
+                finess-groupements-conventionnels.csv) quoi="Groupements conventionnels, dont les groupements hospitaliers de territoire" ;;
+                finess-groupements-cooperation.csv) quoi="Groupements de coopération" ;;
+                finess-groupements-membres.csv) quoi="Membres des groupements, un par ligne" ;;
+                *) continue ;;
+              esac
+              ressource 6acdf823c5ac91c314f3fcd9 "FINESS en CSV, ${nom#finess-} seul (toujours la dernière version)" \
+                "${quoi}. Fichier extrait de l'archive du mois, converti le ${aujourdhui}. Même adresse chaque mois : le fichier est remplacé le 2. Colonnes décrites dans la documentation." \
+                "${base}/${nom}" || echo "ressource ${nom} : échec, sans conséquence sur la publication"
+            done < sortie/finess-seuls.txt
           fi
           if [ -f sortie/bdpm/bdpm-resume.json ]; then
             base=$(node -p "require('./sortie/bdpm/bdpm-resume.json').miseAJour || 'inconnue'")
