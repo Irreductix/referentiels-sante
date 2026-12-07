@@ -18,36 +18,36 @@
       ]
     },
     "lpp": {
-      "version": "912",
+      "version": "913",
       "fichiers": [
         {
-          "nom": "LPP912.zip",
-          "url": "http://www.codage.ext.cnamts.fr/codif/tips/download_file.php?filename=tips/LPP912.zip"
+          "nom": "LPP913.zip",
+          "url": "http://www.codage.ext.cnamts.fr/codif/tips/download_file.php?filename=tips/LPP913.zip"
         }
       ]
     },
     "ucd": {
-      "version": "00813",
+      "version": "00814",
       "fichiers": [
         {
-          "nom": "ucd_total_00813_20261126.dbf",
-          "url": "http://www.codage.ext.cnamts.fr/codif/bdm_it/download_file.php?filename=bdm_it/ucd_total_00813_20261126.dbf"
+          "nom": "ucd_total_00814_20261203.dbf",
+          "url": "http://www.codage.ext.cnamts.fr/codif/bdm_it/download_file.php?filename=bdm_it/ucd_total_00814_20261203.dbf"
         },
         {
-          "nom": "ucd_maj_00813_20261126.dbf",
-          "url": "http://www.codage.ext.cnamts.fr/codif/bdm_it/download_file.php?filename=bdm_it/ucd_maj_00813_20261126.dbf"
+          "nom": "ucd_maj_00814_20261203.dbf",
+          "url": "http://www.codage.ext.cnamts.fr/codif/bdm_it/download_file.php?filename=bdm_it/ucd_maj_00814_20261203.dbf"
         },
         {
-          "nom": "ucd_histo_prix_00813_20261126.dbf",
-          "url": "http://www.codage.ext.cnamts.fr/codif/bdm_it/download_file.php?filename=bdm_it/ucd_histo_prix_00813_20261126.dbf"
+          "nom": "ucd_histo_prix_00814_20261203.dbf",
+          "url": "http://www.codage.ext.cnamts.fr/codif/bdm_it/download_file.php?filename=bdm_it/ucd_histo_prix_00814_20261203.dbf"
         },
         {
-          "nom": "retro_histo_taux_00813_20261126.dbf",
-          "url": "http://www.codage.ext.cnamts.fr/codif/bdm_it/download_file.php?filename=bdm_it/retro_histo_taux_00813_20261126.dbf"
+          "nom": "retro_histo_taux_00814_20261203.dbf",
+          "url": "http://www.codage.ext.cnamts.fr/codif/bdm_it/download_file.php?filename=bdm_it/retro_histo_taux_00814_20261203.dbf"
         },
         {
-          "nom": "retro_histo_cout_sup_00813_20261126.dbf",
-          "url": "http://www.codage.ext.cnamts.fr/codif/bdm_it/download_file.php?filename=bdm_it/retro_histo_cout_sup_00813_20261126.dbf"
+          "nom": "retro_histo_cout_sup_00814_20261203.dbf",
+          "url": "http://www.codage.ext.cnamts.fr/codif/bdm_it/download_file.php?filename=bdm_it/retro_histo_cout_sup_00814_20261203.dbf"
         }
       ]
     }
