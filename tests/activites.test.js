@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { lireCsv } from '../src/commun/csv.js';
-import { codeActivite, statutActivite, capacite, lignesActivites } from '../src/finess/activites.js';
+import { codeActivite, statutActivite, capacite, lignesActivites, CAPACITE_AUTORISEE, CAPACITE_INSTALLEE } from '../src/finess/activites.js';
 import { libellesVides } from '../src/finess/libelles.js';
 import { convertirActivites } from '../src/finess/convertir.js';
 import { FIXTURES, dossierTemp } from './_util.js';
@@ -36,12 +36,29 @@ test('capacite ne somme que les capacités totales du statut demandé', () => {
   const caps = [
     { statutCapacite: '09', nombre: '4' },
     { statutCapacite: '09', nombre: '2', modeFinancement: 'X' },
-    { statutCapacite: '01', nombre: '10' },
+    { statutCapacite: '08', nombre: '10' },
     { statutCapacite: '09', nombre: 'abc' },
   ];
-  assert.equal(capacite(caps, '09'), 4);
-  assert.equal(capacite(caps, '01'), 10);
-  assert.equal(capacite(null, '01'), 0);
+  assert.equal(capacite(caps, CAPACITE_AUTORISEE), 4);
+  assert.equal(capacite(caps, CAPACITE_INSTALLEE), 10);
+  assert.equal(capacite(null, CAPACITE_AUTORISEE), 0);
+});
+
+test('capacités : 09 autorisée, 08 installée, comme dans le flux de l’ANS', () => {
+  assert.equal(CAPACITE_AUTORISEE, '09');
+  assert.equal(CAPACITE_INSTALLEE, '08');
+  const pmej = {
+    numFiness: '999999999',
+    activitesAutorisees: [{ caracteristiquesGeneriques: { activiteAeId: '1', etatObjet: 'A' }, nature: { codeNature: 'AMM' }, capacite: [{ statutCapacite: '09', nombre: '30' }] }],
+    ege: [{ numFinessEge: '999999998', activitesExercees: [{
+      caracteristiquesGeneriques: { activiteAeId: '2', identifiantAutorisation: '1', etatObjet: 'A' }, nature: { codeNature: 'AMM' },
+      capacite: [{ statutCapacite: '08', nombre: '24' }, { statutCapacite: '09', nombre: '30' }],
+    }] }],
+  };
+  const [autorisee, exercee] = lignesActivites(pmej, libellesVides(), '2026-12-01');
+  assert.equal(autorisee.capacite_autorisee, 30);
+  assert.equal(exercee.capacite_autorisee, 30);
+  assert.equal(exercee.capacite_installee, 24, 'la capacité installée ne doit pas reprendre la capacité autorisée recopiée');
 });
 
 test('lignesActivites relie une activité exercée à son autorisation', () => {
@@ -58,6 +75,7 @@ test('lignesActivites relie une activité exercée à son autorisation', () => {
   assert.equal(exercee.identifiant_autorisation, '9481');
   const autorisation = lignes.find((l) => l.niveau === 'autorisee' && l.id_activite === '9481');
   assert.ok(autorisation, 'l’autorisation 9481 doit être présente');
+  assert.equal(autorisation.capacite_autorisee, 4);
   assert.equal(exercee.capacite_autorisee, autorisation.capacite_autorisee);
   assert.equal(lignes.every((l) => l.date_flux === '2026-04-01'), true);
 });

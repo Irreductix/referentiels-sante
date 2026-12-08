@@ -245,12 +245,12 @@ l'établissement). Les règles suivent le cas d'usage publié par l'ANS
 | modalite, forme et libellés | typeActivite* | TRE_r405 et TRE_r406 (AMF, AASA, ASR), TRE_r382 (modalité AMM) |
 | mention, pratique, declaration et libellés | typeActiviteAMM | TRE_r383, TRE_r384, TRE_r385 |
 | mode_fonctionnement, public et libellés | ASDR, ASOCR, AMSR, AER | TRE_r404, TRE_r403 |
-| type_eml, type_eml_libelle | typeActiviteEML.typeEmlId | l'identifiant (1, 2, 4…) renvoie via TRE_r392 à un code `EML/05602` dont le libellé vient de TRE_R272 |
+| type_eml, type_eml_libelle | typeActiviteEML.typeEmlId | code de la table TRE_R272 (par exemple `05602`), dont vient le libellé. Avant le correctif de l'ANS du 2 décembre 2026, le flux portait un identifiant interne (1, 2, 4…) qui ne renvoyait à aucun libellé |
 | nb_appareils | typeActiviteAMM.appareil[] | somme de `nombreAppareilAMM` |
 | etat | caracteristiquesGeneriques.etatObjet | |
-| statut, statut_libelle | calculé | `3` inactive ; `1` active et mise en œuvre si le plus récent des événements `12` ou `15` est un `12` ; `2` sinon |
+| statut, statut_libelle | calculé | `3` inactive ; `1` active et mise en œuvre si le plus récent des événements `12` ou `15` est un `12` ; `2` sinon. C'est la règle publiée par l'ANS. Limite : le répertoire n'enregistre pas la mise en œuvre de la plupart des activités ASDR et AER. Dans le flux du 8 décembre 2026, 80 % des activités ASDR actives (laboratoires de biologie, centres de santé, CMP, centres hospitaliers spécialisés…) et 98 % des activités AER actives n'ont ni événement `12` ni événement `15` : elles reçoivent `2` alors qu'elles fonctionnent. Pour ces deux natures, `2` signifie seulement que la mise en œuvre n'est pas enregistrée. Pour les autres natures, plus de 90 % des activités actives portent un `12` |
 | type_activite_smsse, type_activite_smsse_libelle | caracteristiquesGeneriques.typeActiviteSMSSE, TRE_r392 | identifiant du type d'activité ; son « libellé » est le code composé officiel, par exemple `AMM/QA014/MO030/ME000/PTS00/DE000` |
 | identifiant_autorisation, num_autorisation_arhgos | idem | `identifiant_autorisation` relie l'activité exercée à l'`activiteAeId` de son autorisation |
 | date_debut, date_fin, date_fin_effective, date_caducite | idem | |
-| capacite_autorisee | capacite[] de l'autorisation, `statutCapacite = 01` | seules les capacités totales (sans mode de financement, habilitation, type de logement ni genre) sont sommées ; `0` si aucune autorisation liée |
-| capacite_installee | capacite[] de l'activité exercée, `statutCapacite = 09` | même règle ; vide pour une autorisation |
+| capacite_autorisee | capacite[] de l'autorisation, `statutCapacite = 09` | seules les capacités totales (sans mode de financement, habilitation, type de logement ni genre) sont sommées ; `0` si aucune autorisation liée. Jusqu'à la version 0.9.0, ce calcul lisait le code `01`, absent du flux : la colonne valait toujours `0` |
+| capacite_installee | capacite[] de l'activité exercée, `statutCapacite = 08` | même règle ; vide pour une autorisation. Jusqu'à la version 0.9.0, ce calcul lisait le code `09`, c'est-à-dire la capacité autorisée recopiée sur l'activité exercée |

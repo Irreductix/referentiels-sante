@@ -92,6 +92,9 @@ export function codeActivite(nature) {
 /**
  * Statut ANS : 3 inactive ; 1 active et mise en œuvre (dernier événement 12 ou
  * 15 le plus récent est un 12) ; 2 active non encore mise en œuvre.
+ * Limite de la règle : le répertoire n'enregistre pas la mise en œuvre de la
+ * plupart des activités ASDR et AER (laboratoires, centres de santé, CMP…),
+ * qui tombent alors en 2 alors qu'elles fonctionnent. Voir docs/FINESS.md.
  */
 export function statutActivite(activite) {
   if (activite?.caracteristiquesGeneriques?.etatObjet === 'I') return 3;
@@ -104,7 +107,15 @@ export function statutActivite(activite) {
 
 const estTotale = (c) => !c.modeFinancement && !c.habilitation && !c.typeLogement && !c.genre;
 
-/** Somme des capacités totales d'un statut donné (01 autorisée, 09 installée). */
+/**
+ * Codes `statutCapacite` du flux : `09` capacité autorisée (portée par l'autorisation, et recopiée sur
+ * l'activité exercée), `08` capacité installée (portée par l'activité exercée). Règle de l'ANS, corrigée
+ * par elle le 17 septembre 2026 (use-cases/finess-activites-json-to-table du dépôt ansforge/finess).
+ */
+export const CAPACITE_AUTORISEE = '09';
+export const CAPACITE_INSTALLEE = '08';
+
+/** Somme des capacités totales d'un statut donné (CAPACITE_AUTORISEE ou CAPACITE_INSTALLEE). */
 export function capacite(capacites, statut) {
   let total = 0;
   for (const c of capacites ?? []) {
@@ -215,7 +226,7 @@ export function lignesActivites(pmej, L, dateFlux) {
     const id = a.caracteristiquesGeneriques?.activiteAeId;
     if (id) autorisations.set(id, a);
     lignes.push(ligne({ date_flux: dateFlux, finess_ej: finessEj, finess_et: null, niveau: 'autorisee' }, a, L, {
-      capacite_autorisee: capacite(a.capacite, '01'),
+      capacite_autorisee: capacite(a.capacite, CAPACITE_AUTORISEE),
       capacite_installee: null,
     }));
   }
@@ -225,8 +236,8 @@ export function lignesActivites(pmej, L, dateFlux) {
     for (const a of ege.activitesExercees ?? []) {
       const autorisation = autorisations.get(a.caracteristiquesGeneriques?.identifiantAutorisation);
       lignes.push(ligne({ date_flux: dateFlux, finess_ej: finessEj, finess_et: finessEt, niveau: 'exercee' }, a, L, {
-        capacite_autorisee: autorisation ? capacite(autorisation.capacite, '01') : 0,
-        capacite_installee: capacite(a.capacite, '09'),
+        capacite_autorisee: autorisation ? capacite(autorisation.capacite, CAPACITE_AUTORISEE) : 0,
+        capacite_installee: capacite(a.capacite, CAPACITE_INSTALLEE),
       }));
     }
   }

@@ -5,5 +5,5 @@ export {
   ligneEntiteJuridique, lignesEtablissements, ligneHistorique, lignesGcc, lignesGco,
   COLONNES_ENTITE_JURIDIQUE, COLONNES_ETABLISSEMENT, COLONNES_HISTORIQUE, COLONNES_GCC, COLONNES_GCO, COLONNES_MEMBRES,
 } from './aplatir.js';
-export { caracteristiques, codeActivite, statutActivite, capacite, lignesActivites, COLONNES_ACTIVITE, NATURES, STATUTS } from './activites.js';
+export { caracteristiques, codeActivite, statutActivite, capacite, CAPACITE_AUTORISEE, CAPACITE_INSTALLEE, lignesActivites, COLONNES_ACTIVITE, NATURES, STATUTS } from './activites.js';
 export { convertirStructures, convertirActivites } from './convertir.js';

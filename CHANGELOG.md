@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.9.1 (décembre 2026)
+
+- FINESS, activités : correction des capacités. Le calcul lisait les codes `statutCapacite` d'une version antérieure de la règle de l'ANS, corrigée par elle le 17 septembre 2026. `capacite_autorisee` valait toujours `0` (code `01`, absent du flux) ; elle lit désormais le code `09`. `capacite_installee` reprenait la capacité autorisée recopiée sur l'activité exercée (code `09`) ; elle lit désormais la capacité installée (code `08`). Les fichiers publiés depuis septembre 2026 portent ces deux erreurs. Un test vérifie maintenant les deux codes sur un exemple où ils diffèrent.
+- Documentation des activités : la colonne `statut` suit la règle de l'ANS, mais le répertoire n'enregistre pas la mise en œuvre de la plupart des activités ASDR et AER (80 % et 98 % des activités actives dans le flux du 8 décembre 2026) ; pour ces deux natures, `2` signifie seulement que la mise en œuvre n'est pas enregistrée. Signalé sur le dépôt de l'ANS (ticket #60). `type_eml` porte désormais le code de la table des équipements lourds, depuis le correctif de l'ANS du 2 décembre 2026 (ticket #30) : les libellés, vides dans le fichier de décembre, se remplissent sans changement du convertisseur.
+
 ## 0.9.0 (novembre 2026)
 
 - FINESS : la latitude et la longitude sont calculées depuis `coordonnee_x` et `coordonnee_y` quand le flux ne les donne pas. Depuis le fichier mensuel de novembre 2026, un quart des établissements actifs (environ 26 000, dont de grands sites hospitaliers) portaient x et y sans latitude ni longitude. Le calcul suit la projection du territoire (Lambert 93 en métropole, UTM outre-mer) et retombe au centimètre près sur les positions du flux là où les deux existent. Nouvelle colonne `latitude_longitude_origine` en fin de ligne des établissements et des entités juridiques : `source`, `calcul` ou vide. `structures-resume.json` compte les positions calculées et les établissements restés sans position ; la mention de source le dit aussi.
