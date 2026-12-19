@@ -1,7 +1,9 @@
 public-sans.woff2 : Public Sans, Copyright 2015 The Public Sans Project Authors (https://github.com/uswds/public-sans)
 atkinson-mono.woff2 : Atkinson Hyperlegible Mono, Copyright 2020-2024 The Atkinson Hyperlegible Mono Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next-mono)
+outfit.woff2 : Outfit, Copyright 2021 The Outfit Project Authors (https://github.com/Outfitio/Outfit-Fonts)
+barlow-regular.woff2, barlow-medium.woff2, barlow-semibold.woff2 : Barlow, Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
 
-Les deux polices sont des sous-ensembles (caractères latins) des fichiers d'origine.
+Ces polices sont des sous-ensembles (caractères latins) des fichiers d'origine.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

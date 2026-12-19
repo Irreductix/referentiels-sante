@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://referentiels-sante.irreductix.fr/">
 <meta property="og:locale" content="fr_FR">
 <meta name="twitter:card" content="summary">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <link rel="icon" href="favicon.png" sizes="64x64" type="image/png">
 <link rel="apple-touch-icon" href="icone-192.png">
 <meta property="og:image" content="https://referentiels-sante.irreductix.fr/icone-512.png">
@@ -37,137 +37,176 @@
 }
 </script>
 <style>
+  /* Charte Irréductix (décembre 2026) : noir, crème et turquoise du logo ; Outfit, Barlow et Atkinson Hyperlegible Mono. */
+  @font-face { font-family: Outfit; src: url("polices/outfit.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+  @font-face { font-family: Barlow; src: url("polices/barlow-regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: Barlow; src: url("polices/barlow-medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+  @font-face { font-family: Barlow; src: url("polices/barlow-semibold.woff2") format("woff2"); font-weight: 600 700; font-display: swap; }
+  @font-face { font-family: "Barlow de secours"; src: local("Bahnschrift"); size-adjust: 92%; }
+  @font-face { font-family: Mono; src: url("polices/atkinson-mono.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
   :root {
-    --bg: #282722;
-    --panel: #302f29;
-    --ivory: #f5f0e4;
-    --muted: #c0beb0;
-    --ochre: #dda34f;
-    --sage: #bdc6a7;
-    --line: #ffffff24;
-    --ink: #2a2b24;
-    --ink-2: #5a5b52;
-    --paper-line: #2a2b2420;
-    --paper-code: #2a2b240c;
-    --serif: Georgia, "Times New Roman", serif;
-    --sans: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
-    --mono: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
-    color-scheme: dark;
+    --titre: Outfit,"Century Gothic",Arial,sans-serif;
+    --corps: Barlow,"Barlow de secours",Arial,sans-serif;
+    --mono: Mono,ui-monospace,Consolas,monospace;
+    --noir: #0c0d0f;
+    --carbone: #17181b;
+    --graphite: #222327;
+    --creme: #f5f0e1;
+    --papier: #fcf9f1;
+    --sable: #ebe5d3;
+    --signal: #48cfbb;
+    --signal-chant: #1b7d70;
+    --accent-clair: #0b665b;
+    --texte: #222327;
+    --doux: #55554e;
+    --filet: #2223272b;
+    --accent: var(--accent-clair);
+    --marge: max(18px,5vw - 20px,50vw - 1050px);
+    color-scheme: light;
   }
-
-  * { box-sizing: border-box; }
+  .nuit { --texte: #f5f0e1; --doux: #b9b5a8; --filet: #f5f0e133; --accent: var(--signal); color: var(--texte); }
+  *,*::before,*::after { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
-  body { margin: 0; background: var(--bg); color: var(--ivory); font: 16px/1.65 var(--sans); }
-  a { color: var(--ochre); text-underline-offset: 3px; text-decoration-thickness: 1px; }
-  a:hover { color: var(--ivory); }
-  a:focus-visible { outline: 2px solid var(--ochre); outline-offset: 2px; }
-  .col { max-width: 820px; margin: 0 auto; padding-inline: 20px; }
-
-  .barre { border-bottom: 1px solid var(--line); }
-  .barre .col { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; padding-block: 12px; }
-  .barre .village { font-family: var(--serif); font-size: 17px; letter-spacing: 0.01em; text-decoration: none; color: var(--ivory); }
-  .barre .village span { color: var(--ochre); }
-  .barre nav { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 15px; }
-  .barre nav a { color: var(--muted); text-decoration: none; }
-  .barre nav a:hover { color: var(--ochre); }
-
-  .hero { padding-block: 44px 40px; }
-  .hero .logo { display: block; max-width: 404px; background: var(--ivory); border-radius: 10px; padding: 16px 22px; margin: 0 0 28px; }
-  .hero .logo img { display: block; width: 100%; height: auto; }
-  .hero, .paper, footer { overflow-wrap: anywhere; }
-  h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(30px, 5vw, 42px); line-height: 1.18; margin: 0 0 18px; letter-spacing: -0.005em; }
-  .insecable { white-space: nowrap; }
-  .intro { font-size: 18px; color: var(--muted); max-width: 680px; }
-  .hero p { max-width: 680px; }
-  .commande { font-family: var(--mono); font-size: 17px; line-height: 1.6; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--ochre); border-radius: 6px; padding: 14px 18px; margin: 22px 0; overflow-x: auto; }
-  .commande code { background: none; border: 0; padding: 0; font-size: inherit; color: var(--ivory); }
-  .hero code { font-family: var(--mono); font-size: 0.92em; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
-
-  .paper { background: var(--ivory); color: var(--ink); padding-block: 48px 56px; }
-  .paper h2 { font-family: var(--serif); font-weight: 400; font-size: 28px; line-height: 1.25; margin: 56px 0 16px; padding-top: 28px; border-top: 1px solid var(--paper-line); }
-  .paper h2:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
-  .paper h3 { font-family: var(--serif); font-weight: 400; font-size: 21px; line-height: 1.35; margin: 30px 0 8px; }
-  .paper a { color: #8a4f0a; }
-  .paper a:hover { color: var(--ink); }
-  .paper a:focus-visible { outline-color: #8a4f0a; }
-  p, ul, ol { margin: 0 0 14px; }
-  li { margin-bottom: 6px; }
-  .paper code { font-family: var(--mono); font-size: 0.9em; background: var(--paper-code); border: 1px solid var(--paper-line); border-radius: 4px; padding: 1px 5px; overflow-wrap: anywhere; }
-  .paper pre { font-family: var(--mono); font-size: 14px; line-height: 1.6; background: var(--paper-code); border: 1px solid var(--paper-line); border-radius: 6px; padding: 14px 16px; margin: 0 0 16px; overflow-x: auto; }
-  .paper pre code { background: none; border: 0; padding: 0; font-size: inherit; overflow-wrap: normal; }
-
-  .tableau { overflow-x: auto; margin: 0 0 16px; border: 1px solid var(--paper-line); border-radius: 6px; background: #ffffff55; }
-  table { border-collapse: collapse; width: 100%; font-size: 15px; }
-  th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--paper-line); }
-  th { background: #2a2b2410; font-weight: 600; white-space: nowrap; }
+  body { margin: 0; background: var(--creme); color: var(--texte); font: 400 1.0625rem/1.6 var(--corps); overflow-wrap: break-word; }
+  h1, h2, h3, p, ul, ol, dl, dd, pre { margin: 0; }
+  h1, h2, h3 { font-family: var(--titre); font-weight: 600; letter-spacing: -.02em; line-height: 1.08; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  a { color: inherit; text-decoration-color: var(--accent); text-decoration-thickness: 1.5px; text-underline-offset: .22em; }
+  a:hover { color: var(--accent); }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+  ::selection { background: var(--signal); color: var(--noir); }
+  code { font: max(.9375rem,.9em)/1.4 var(--mono); background: color-mix(in srgb,var(--texte) 7%,transparent); border: 1px solid var(--filet); border-radius: 5px; padding: 1px 6px; overflow-wrap: anywhere; }
+  .barre { background: var(--noir); border-bottom: 1px solid var(--filet); }
+  .barre>div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; min-height: 76px; padding: 12px clamp(18px,3.2vw,56px); }
+  .barre a { text-decoration: none; }
+  .barre .logo svg { display: block; height: 29px; width: auto; }
+  .barre .village :is(svg,img) { display: block; height: 40px; width: auto; }
+  .barre nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 clamp(14px,1.2vw,30px); font-weight: 500; }
+  .barre nav a { padding: 7px 0; border-block: 3px solid transparent; }
+  .barre nav a:hover { color: var(--texte); border-bottom-color: var(--signal); }
+  .barre .nav-irx { border: 1.5px solid var(--creme); border-radius: 8px; padding: 6px 15px; }
+  .barre .nav-irx:hover { background: var(--creme); color: var(--noir); border-color: var(--creme); }
+  .barre .droite { display: flex; flex-wrap: wrap; align-items: center; gap: 8px clamp(18px,1.8vw,40px); }
+  .bouton { display: inline-flex; align-items: center; gap: 9px; border: 0; border-radius: 9px; padding: 12px 21px; font: 600 1.0625rem/1.25 var(--corps); text-decoration: none; cursor: pointer; background: var(--signal); color: var(--noir); --c: var(--signal-chant); box-shadow: 0 5px 0 var(--c); transition: transform .09s,box-shadow .09s; }
+  .bouton:hover { color: var(--noir); transform: translateY(1px); box-shadow: 0 4px 0 var(--c); }
+  .bouton:active { transform: translateY(5px); box-shadow: 0 0 0 var(--c); }
+  .bouton.second { background: var(--graphite); color: var(--creme); --c: #8f8a7b; }
+  .nuit .bouton.second { background: var(--creme); color: var(--noir); }
+  .bouton[disabled] { opacity: .45; cursor: default; }
+  .cadre { position: relative; }
+  .cadre::before { content: ""; position: absolute; inset: 0; border: 3px solid var(--texte); border-radius: 26px; pointer-events: none; --k: 56px; --m: linear-gradient(#000 0 0); mask: var(--m) 0 0/var(--k) var(--k) no-repeat,var(--m) 100% 0/var(--k) var(--k) no-repeat,var(--m) 0 100%/var(--k) var(--k) no-repeat,var(--m) 100% 100%/var(--k) var(--k) no-repeat; }
+  .bandeau { display: flex; align-items: center; gap: clamp(14px,2.2vw,32px); }
+  .bandeau .trait { flex: 1; height: 3px; min-width: 20px; background: var(--texte); }
+  .position { display: flex; gap: 6px; flex: none; }
+  .position i { width: 5px; height: 14px; background: var(--texte); }
+  .position i:first-child { width: 40px; height: 10px; margin-top: 2px; background: var(--signal); }
+  .tableau { overflow: auto; border: 1.5px solid var(--graphite); border-radius: 12px; background: var(--papier); }
+  table { border-collapse: collapse; width: 100%; font-size: 1rem; line-height: 1.45; }
+  th, td { text-align: left; vertical-align: top; padding: 9px 14px; border-bottom: 1px solid var(--filet); }
+  th { background: var(--sable); font-weight: 600; white-space: nowrap; }
   tr:last-child td { border-bottom: 0; }
+  @media (min-width:721px) and (max-width:1439px) {
+    .barre .logo { font-size: 1.3rem; }
+    .barre nav { font-size: 1rem; }
+    .barre .village svg { height: 36px; }
+  }
+  @media (max-width:720px) {
+    .cadre::before { --k: 38px; border-width: 2.5px; border-radius: 18px; }
+    .position { display: none; }
+    .barre nav { gap: 0 18px; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    * { transition: none!important; scroll-behavior: auto!important; }
+  }
+  :root { --marge: max(18px,11vw - 70px,50vw - 1050px); }
+  .hero { background: var(--noir); padding: 20px var(--marge) clamp(20px,2.6vw,36px); }
+  .hero .col { padding: clamp(20px,2vw,28px) clamp(18px,2.8vw,48px) clamp(26px,3.2vw,48px); }
+  .hero .logo svg { display: block; height: clamp(28px,2.6vw,42px); width: auto; }
+  .hero-grille { display: grid; grid-template-columns: minmax(0,1.3fr) minmax(0,.9fr); gap: 36px clamp(32px,4.5vw,90px); align-items: center; padding-top: clamp(24px,3vw,46px); }
+  h1 { font-size: clamp(2.15rem,3.9vw,4.4rem); line-height: 1.03; }
+  h1 em { font-style: normal; color: var(--signal); }
+  .insecable { white-space: nowrap; }
+  .intro { margin-top: 22px; max-width: 60ch; font-size: clamp(1.0625rem,1.25vw,1.25rem); line-height: 1.55; color: #dcd7c8; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 22px; margin-top: 30px; }
+  .lien-fort { font-weight: 600; }
+  .hero-cote { border: 1.5px solid var(--filet); border-radius: 12px; overflow: hidden; background: var(--carbone); }
+  .hero-cote .etiquette { display: flex; align-items: center; gap: 12px; padding: 10px 18px; background: #000; color: #dcd7c8; font: 500 .9375rem/1.4 var(--mono); }
+  .hero-cote .etiquette::before { content: ""; width: 24px; height: 8px; background: var(--signal); }
+  .hero-cote .commande { padding: 22px 18px; border-bottom: 1px solid var(--filet); font: 500 clamp(1rem,1.3vw,1.25rem)/1.5 var(--mono); white-space: pre-wrap; }
+  .hero-cote .commande::before { content: "> "; color: var(--signal); }
+  .hero-cote .commande code { font: inherit; background: none; border: 0; padding: 0; }
+  .hero-cote>p:last-child { padding: 18px; color: var(--doux); }
+  .paper { padding: clamp(40px,5vw,76px) var(--marge); }
+  .clause { display: grid; grid-template-columns: minmax(0,.62fr) minmax(0,1.38fr); gap: 22px clamp(30px,5vw,95px); padding-bottom: clamp(44px,5vw,76px); }
+  .clause::before { content: ""; grid-column: 1/-1; height: 3px; margin-bottom: 10px; background: linear-gradient(90deg,var(--texte) 0 13%,transparent 13% 14%,var(--accent) 14% 17%,transparent 17% 18%,var(--texte) 18%); }
+  .clause h2 { position: sticky; top: 28px; align-self: start; font-size: clamp(1.8rem,2.7vw,2.9rem); }
+  .clause>div>*+* { margin-top: 16px; }
+  .clause h3 { font-size: 1.4375rem; line-height: 1.2; letter-spacing: -.01em; }
+  .clause>div>*+h3 { margin-top: 34px; }
+  .clause p, .clause li { max-width: 80ch; }
+  .clause ul { padding-left: 20px; }
+  .clause li+li { margin-top: 8px; }
+  .clause li::marker { color: var(--accent); }
+  .clause pre { overflow-x: auto; padding: 18px 20px; border-radius: 12px; background: var(--noir); color: var(--creme); font: 400 .9375rem/1.65 var(--mono); }
+  .clause pre code { font: inherit; background: none; border: 0; padding: 0; overflow-wrap: normal; }
+  .clause td code { white-space: nowrap; }
   td.nombre { white-space: nowrap; font-variant-numeric: tabular-nums; }
-  table.fichiers td code { overflow-wrap: normal; white-space: nowrap; }
-  td code { overflow-wrap: normal; }
-  table.fichiers td:first-child { width: 1%; }
-  @media (max-width: 640px) {
+  .clause ol.etapes { list-style: none; counter-reset: e; padding: 0; border-top: 1px solid var(--filet); }
+  .clause .etapes li { counter-increment: e; position: relative; margin: 0; padding: 14px 0 14px 3.4rem; border-bottom: 1px solid var(--filet); max-width: none; }
+  .etapes li::before { content: counter(e,decimal-leading-zero) "."; position: absolute; left: 0; top: 11px; font: 600 1.375rem/1.3 var(--corps); color: var(--accent); }
+  .note { border: 1.5px solid var(--graphite); border-radius: 12px; background: var(--papier); padding: 16px 20px; }
+  footer { background: var(--noir); padding: clamp(36px,4vw,60px) var(--marge); }
+  footer .col { display: grid; grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr); gap: 18px clamp(30px,5vw,95px); }
+  footer .village { grid-row: 1/3; font: 600 clamp(1.4rem,2vw,2rem)/1.2 var(--titre); letter-spacing: -.015em; }
+  footer p:not(.village) { color: #dcd7c8; font-size: 1rem; }
+  @media (max-width:1000px) {
+    .clause h2 { position: static; }
+    .hero-grille, .clause, footer .col { grid-template-columns: minmax(0,1fr); }
+    footer .village { grid-row: auto; }
+  }
+  @media (max-width:720px) {
+    .clause td code { white-space: normal; }
     table.fichiers thead { display: none; }
     table.fichiers td { display: block; border-bottom: 0; padding-bottom: 2px; }
-    table.fichiers td + td { padding-top: 0; padding-bottom: 12px; border-bottom: 1px solid var(--paper-line); }
-    table.fichiers tr:last-child td + td { border-bottom: 0; }
+    table.fichiers td+td { padding: 0 14px 12px; border-bottom: 1px solid var(--filet); }
   }
-
-  .note { background: #ffffff66; border: 1px solid var(--paper-line); border-left: 3px solid var(--ochre); border-radius: 6px; padding: 12px 16px; margin: 0 0 16px; }
-  .note p:last-child { margin-bottom: 0; }
-  ol.etapes { padding-left: 22px; }
-  ol.etapes li { margin-bottom: 12px; }
-
-  footer { border-top: 1px solid var(--line); }
-  footer .col { padding-block: 28px 44px; font-size: 14px; color: var(--muted); }
-  footer p { margin-bottom: 8px; }
-  footer .village { font-family: var(--serif); font-size: 17px; color: var(--ivory); margin-bottom: 12px; }
-  footer .village a { color: var(--ivory); text-decoration: none; }
-  footer .village a:hover { color: var(--ochre); }
-
-  /* Charte Irréductix (novembre 2026) : palette du logo, titres en Georgia, Public Sans et Atkinson Hyperlegible Mono. */
-  @font-face { font-family: "Public Sans"; src: url("polices/public-sans.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-  @font-face { font-family: "Atkinson Hyperlegible Mono"; src: url("polices/atkinson-mono.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-  :root {
-    --bg: #10131a; --panel: #1a1e26; --ivory: #faf2e6; --muted: #c8c5ba; --ochre: #eda809; --sage: #d7e2d8; --line: #ffffff25;
-    --fond: #faf2e6; --carte: #fffcf7; --trait: #d7d0c2; --texte: #19231f; --texte-2: #56665e; --lien: #806022; --doux: #f3ecdf;
-    --ink: #19231f; --ink-2: #56665e;
-    --serif: Georgia, "Times New Roman", serif;
-    --sans: "Public Sans", "Segoe UI", system-ui, Arial, sans-serif;
-    --mono: "Atkinson Hyperlegible Mono", ui-monospace, Consolas, monospace;
+  table.fichiers td:first-child { width: 1%; }
+  @media (min-width:1800px) {
+    .clause { grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr); font-size: 1.1875rem; }
+    .clause table { font-size: 1.0625rem; }
+    .clause p, .clause li { max-width: none; }
   }
-  h1 { font-family: var(--serif); font-weight: 400; letter-spacing: -0.045em; line-height: 1.02; }
-  .barre nav a:hover { color: #f2bd54; }
-  .hero .logo { max-width: 420px; background: var(--ivory); padding: 16px 22px; border-radius: 14px; }
-  .barre .village img { height: 44px; width: auto; display: block; margin-bottom: 6px; }
-  /* Retouches : contenu plus large, hero en deux colonnes, bouton vers Extraire. */
-  .col { max-width: 1280px; padding-inline: clamp(20px, 4vw, 56px); }
-  .paper .col > p, .paper .col > ul, .paper .col > ol, .paper .col > .note, .paper .col > pre { max-width: 82ch; }
-  .paper h2 { font-size: clamp(28px, 3vw, 38px); letter-spacing: -0.03em; }
-  .hero { padding-block: 56px 64px; }
-  .hero h1 { font-size: clamp(38px, 4.4vw, 62px); letter-spacing: -0.05em; }
-  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin: 28px 0 0; }
-  .bouton { display: inline-flex; align-items: center; min-height: 50px; padding: 12px 24px; border-radius: 999px; background: var(--ochre); color: #10131a; font-weight: 700; text-decoration: none; }
-  .bouton:hover { background: #f8bd38; color: #10131a; }
-  .bouton.second { background: none; color: var(--ivory); border: 1px solid #ffffff4d; }
-  .bouton.second:hover { border-color: var(--ivory); color: var(--ivory); }
-  .lien-fort { font-weight: 700; color: var(--ivory); }
-  .hero-cote { background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: clamp(22px, 3vw, 34px); }
-  .hero-cote .etiquette { font-family: var(--mono); font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: #e3b34e; margin-bottom: 12px; }
-  .hero-cote p { font-size: 15px; color: var(--muted); }
-  .hero-cote p:last-child { margin-bottom: 0; }
-  .hero-cote .commande { margin-top: 0; }
-  @media (max-width: 999px) { .hero-cote { margin-top: 36px; } }
-  @media (min-width: 1000px) { .hero .col { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: clamp(36px, 5vw, 80px); align-items: center; } }
-  .barre nav { align-items: center; }
-  .barre .nav-irx { border: 1px solid #ffffff55; border-radius: 999px; padding: 3px 14px; color: var(--ivory); }
-  .barre .nav-irx:hover { border-color: var(--ochre); color: var(--ivory); }
+  @media print {
+    :root {
+      --creme: #fff;
+      --papier: #fff;
+      --sable: #fff;
+      --noir: #fff;
+      --carbone: #fff;
+    }
+    .nuit { --texte: #222327; --doux: #55554e; --filet: #2223272b; --accent: var(--accent-clair); --signal: var(--accent-clair); }
+    .barre, .cadre::before, .bandeau .trait, .position, .hero .actions, .panneaux, .aide, .boutons { display: none; }
+    .hero *, .tete *, footer * { color: #222327!important; }
+    tr, .etapes li { break-inside: avoid; }
+    .hero-cote .etiquette, .clause pre { background: #fff; color: #222327; }
+    .clause pre { border: 1px solid #222327; }
+    .tableau { overflow: visible; max-height: none!important; }
+    thead th { position: static; }
+    footer svg { filter: brightness(.3); }
+    .bouton, .choisir, .depot, .exemples, .apropos details, input[type=file] { display: none!important; }
+    .tableau table { font-size: 9pt; line-height: 1.3; }
+    .tableau :is(td.num,td small) { font-size: 8.5pt; line-height: 1.3; }
+    .tableau :is(th,td) { padding: 3px 7px; }
+    .tete h1 { font-size: 22pt; }
+    #resultats-tableau .niveau.n3 { background: #fff; color: #a02a18; }
+  }
 </style>
 </head>
 <body>
 
-<header class="barre">
+<header class="barre nuit">
 <div class="col">
-<a class="village" href="https://irreductix.fr/" title="Le collectif Irréductix"><img src="irreductix.svg" width="240" height="97" alt="Irréductix, le collectif"></a>
+<a class="village" href="https://irreductix.fr/" title="Le collectif Irréductix"><img src="irreductix.svg" width="157" height="40" alt="Irréductix, le collectif"></a>
 <nav aria-label="Liens du projet">
 <a href="https://github.com/Irreductix/referentiels-sante">Code source</a>
 <a href="https://www.npmjs.com/package/referentiels-sante">npm</a>
@@ -183,11 +222,12 @@
 </header>
 
 <main>
-<section class="hero">
-<div class="col">
+<section class="hero nuit">
+<div class="col cadre">
+<div class="bandeau"><p class="logo"><svg viewBox="8 12 560 72" role="img" aria-label="referentiels-sante"><path fill="currentColor" fill-rule="evenodd" d="M8 12h42v72H22L8 70zM24 32h10v9h9v10h-9v9H24v-9h-9V41h9z"/><path fill="currentColor" d="M56 38h32v20H56zM56 64h32v20H56z"/><path fill="var(--signal)" d="M56 12h32v20H56z"/><g transform="translate(106 66)"><path fill="currentColor" d="M3.4 0V-28.5H11.2V0ZM11.2 -15.8 8.1 -17.8Q8.7 -23 11.2 -26Q13.7 -29.1 18.5 -29.1Q20.6 -29.1 22.3 -28.4Q23.9 -27.7 25.2 -26.2L20.4 -20.6Q19.8 -21.4 18.9 -21.7Q17.9 -22 16.8 -22Q14.2 -22 12.7 -20.5Q11.2 -19 11.2 -15.8ZM39.5 0.6Q35.1 0.6 31.6 -1.3Q28.1 -3.2 26 -6.6Q24 -10 24 -14.3Q24 -18.5 26 -21.9Q28 -25.2 31.4 -27.2Q34.8 -29.1 39 -29.1Q43.2 -29.1 46.3 -27.3Q49.4 -25.5 51.2 -22.2Q53 -19 53 -14.9Q53 -14.2 52.9 -13.4Q52.9 -12.6 52.6 -11.6L28.6 -11.5V-17.3L49 -17.3L45.9 -15Q45.8 -17.5 45 -19.2Q44.2 -20.9 42.7 -21.8Q41.2 -22.7 39 -22.7Q36.7 -22.7 35 -21.7Q33.3 -20.7 32.4 -18.8Q31.4 -17 31.4 -14.4Q31.4 -11.8 32.4 -9.9Q33.4 -8 35.2 -6.9Q37.1 -5.9 39.5 -5.9Q41.7 -5.9 43.4 -6.7Q45.2 -7.4 46.5 -8.9L51.1 -4.3Q49 -1.9 46 -0.6Q43 0.6 39.5 0.6ZM59.7 0V-31.6Q59.7 -35 61.2 -37.6Q62.7 -40.2 65.4 -41.8Q68.1 -43.3 71.7 -43.3Q74.5 -43.3 76.5 -42.4Q78.6 -41.4 80.2 -39.7L75.2 -34.8Q74.6 -35.5 73.8 -35.9Q73 -36.2 71.9 -36.2Q69.8 -36.2 68.6 -35Q67.5 -33.9 67.5 -31.8V0ZM53.1 -21.7V-28.5H75.8V-21.7ZM91.7 0.6Q87.3 0.6 83.8 -1.3Q80.3 -3.2 78.2 -6.6Q76.2 -10 76.2 -14.3Q76.2 -18.5 78.2 -21.9Q80.2 -25.2 83.6 -27.2Q87 -29.1 91.2 -29.1Q95.4 -29.1 98.5 -27.3Q101.7 -25.5 103.4 -22.2Q105.2 -19 105.2 -14.9Q105.2 -14.2 105.2 -13.4Q105.1 -12.6 104.8 -11.6L80.9 -11.5V-17.3L101.2 -17.3L98.1 -15Q98 -17.5 97.2 -19.2Q96.4 -20.9 94.9 -21.8Q93.4 -22.7 91.2 -22.7Q88.9 -22.7 87.2 -21.7Q85.5 -20.7 84.6 -18.8Q83.7 -17 83.7 -14.4Q83.7 -11.8 84.6 -9.9Q85.6 -8 87.4 -6.9Q89.3 -5.9 91.7 -5.9Q93.9 -5.9 95.6 -6.7Q97.4 -7.4 98.7 -8.9L103.3 -4.3Q101.2 -1.9 98.2 -0.6Q95.2 0.6 91.7 0.6ZM108.7 0V-28.5H116.5V0ZM116.5 -15.8 113.4 -17.8Q114 -23 116.5 -26Q119.1 -29.1 123.8 -29.1Q125.9 -29.1 127.6 -28.4Q129.2 -27.7 130.5 -26.2L125.8 -20.6Q125.1 -21.4 124.2 -21.7Q123.3 -22 122.1 -22Q119.6 -22 118 -20.5Q116.5 -19 116.5 -15.8ZM144.8 0.6Q140.4 0.6 136.9 -1.3Q133.4 -3.2 131.3 -6.6Q129.3 -10 129.3 -14.3Q129.3 -18.5 131.3 -21.9Q133.3 -25.2 136.7 -27.2Q140.1 -29.1 144.3 -29.1Q148.5 -29.1 151.6 -27.3Q154.8 -25.5 156.5 -22.2Q158.3 -19 158.3 -14.9Q158.3 -14.2 158.3 -13.4Q158.2 -12.6 157.9 -11.6L134 -11.5V-17.3L154.3 -17.3L151.2 -15Q151.1 -17.5 150.3 -19.2Q149.5 -20.9 148 -21.8Q146.5 -22.7 144.3 -22.7Q142 -22.7 140.3 -21.7Q138.6 -20.7 137.7 -18.8Q136.8 -17 136.8 -14.4Q136.8 -11.8 137.7 -9.9Q138.7 -8 140.5 -6.9Q142.4 -5.9 144.8 -5.9Q147 -5.9 148.7 -6.7Q150.5 -7.4 151.8 -8.9L156.4 -4.3Q154.3 -1.9 151.3 -0.6Q148.3 0.6 144.8 0.6ZM181 0V-16.4Q181 -18.9 179.4 -20.5Q177.8 -22.1 175.3 -22.1Q173.6 -22.1 172.3 -21.4Q171 -20.6 170.3 -19.3Q169.6 -18 169.6 -16.3L166.6 -17.9Q166.6 -21.2 168 -23.7Q169.4 -26.2 172 -27.7Q174.6 -29.1 177.9 -29.1Q181 -29.1 183.5 -27.5Q185.9 -26 187.3 -23.4Q188.8 -20.9 188.8 -18.1V0ZM161.8 0V-28.5H169.6V0ZM197.5 0V-40.3H205.3V0ZM190.9 -21.7V-28.5H211.9V-21.7ZM215 0V-28.5H222.8V0ZM218.9 -33.1Q217 -33.1 215.8 -34.4Q214.5 -35.6 214.5 -37.5Q214.5 -39.4 215.8 -40.6Q217 -41.9 218.9 -41.9Q220.8 -41.9 222 -40.6Q223.3 -39.4 223.3 -37.5Q223.3 -35.6 222 -34.4Q220.8 -33.1 218.9 -33.1ZM242 0.6Q237.5 0.6 234 -1.3Q230.5 -3.2 228.5 -6.6Q226.4 -10 226.4 -14.3Q226.4 -18.5 228.4 -21.9Q230.4 -25.2 233.8 -27.2Q237.2 -29.1 241.5 -29.1Q245.6 -29.1 248.7 -27.3Q251.9 -25.5 253.7 -22.2Q255.4 -19 255.4 -14.9Q255.4 -14.2 255.4 -13.4Q255.3 -12.6 255.1 -11.6L231.1 -11.5V-17.3L251.5 -17.3L248.3 -15Q248.2 -17.5 247.4 -19.2Q246.6 -20.9 245.1 -21.8Q243.6 -22.7 241.4 -22.7Q239.2 -22.7 237.4 -21.7Q235.7 -20.7 234.8 -18.8Q233.9 -17 233.9 -14.4Q233.9 -11.8 234.8 -9.9Q235.8 -8 237.7 -6.9Q239.5 -5.9 241.9 -5.9Q244.1 -5.9 245.9 -6.7Q247.6 -7.4 249 -8.9L253.5 -4.3Q251.4 -1.9 248.4 -0.6Q245.4 0.6 242 0.6ZM259 0V-42.7H266.7V0ZM282.1 0.6Q279.6 0.6 277.3 0Q275 -0.6 273 -1.8Q271 -3 269.7 -4.6L274.3 -9.3Q275.7 -7.6 277.7 -6.8Q279.6 -5.9 281.9 -5.9Q283.8 -5.9 284.8 -6.5Q285.8 -7.1 285.8 -8.1Q285.8 -9.3 284.7 -9.9Q283.7 -10.5 282.1 -11Q280.5 -11.5 278.6 -12Q276.8 -12.6 275.2 -13.5Q273.5 -14.4 272.5 -16Q271.4 -17.6 271.4 -20.2Q271.4 -23 272.8 -25Q274.2 -27 276.6 -28.1Q279 -29.2 282.5 -29.2Q286 -29.2 288.9 -28Q291.7 -26.8 293.6 -24.3L288.9 -19.6Q287.7 -21.2 286 -21.9Q284.4 -22.6 282.5 -22.6Q280.8 -22.6 279.9 -22.1Q279 -21.6 279 -20.6Q279 -19.5 280 -19Q281 -18.4 282.7 -17.9Q284.3 -17.5 286.1 -16.9Q287.9 -16.3 289.5 -15.3Q291.2 -14.3 292.2 -12.7Q293.3 -11 293.3 -8.4Q293.3 -4.2 290.2 -1.8Q287.2 0.6 282.1 0.6Z"/><path fill="var(--signal)" d="M297.1 -11.6V-18.6H317.6V-11.6ZM332.9 0.6Q330.4 0.6 328.1 0Q325.9 -0.6 323.9 -1.8Q321.9 -3 320.5 -4.6L325.1 -9.3Q326.6 -7.6 328.5 -6.8Q330.4 -5.9 332.8 -5.9Q334.7 -5.9 335.7 -6.5Q336.7 -7.1 336.7 -8.1Q336.7 -9.3 335.6 -9.9Q334.6 -10.5 332.9 -11Q331.3 -11.5 329.5 -12Q327.7 -12.6 326 -13.5Q324.4 -14.4 323.3 -16Q322.3 -17.6 322.3 -20.2Q322.3 -23 323.7 -25Q325 -27 327.5 -28.1Q329.9 -29.2 333.3 -29.2Q336.9 -29.2 339.7 -28Q342.6 -26.8 344.4 -24.3L339.8 -19.6Q338.5 -21.2 336.9 -21.9Q335.2 -22.6 333.4 -22.6Q331.6 -22.6 330.7 -22.1Q329.8 -21.6 329.8 -20.6Q329.8 -19.5 330.9 -19Q331.9 -18.4 333.5 -17.9Q335.2 -17.5 337 -16.9Q338.8 -16.3 340.4 -15.3Q342 -14.3 343.1 -12.7Q344.1 -11 344.1 -8.4Q344.1 -4.2 341.1 -1.8Q338 0.6 332.9 0.6ZM359.9 0.6Q356 0.6 352.9 -1.4Q349.8 -3.3 348 -6.7Q346.2 -10 346.2 -14.2Q346.2 -18.5 348 -21.8Q349.8 -25.2 352.9 -27.1Q356 -29.1 359.9 -29.1Q362.9 -29.1 365.4 -27.8Q367.8 -26.6 369.3 -24.4Q370.7 -22.2 370.8 -19.4V-9.1Q370.7 -6.3 369.3 -4.1Q367.8 -1.9 365.4 -0.7Q363 0.6 359.9 0.6ZM361.3 -6.5Q364.6 -6.5 366.6 -8.7Q368.6 -10.9 368.6 -14.2Q368.6 -16.5 367.7 -18.3Q366.8 -20 365.1 -21Q363.5 -22 361.3 -22Q359.2 -22 357.6 -21Q355.9 -20 355 -18.2Q354.1 -16.5 354.1 -14.3Q354.1 -12 355 -10.3Q355.9 -8.5 357.6 -7.5Q359.2 -6.5 361.3 -6.5ZM368.1 0V-7.7L369.4 -14.6L368.1 -21.5V-28.5H375.9V0ZM400.6 0V-16.4Q400.6 -18.9 398.9 -20.5Q397.3 -22.1 394.8 -22.1Q393.2 -22.1 391.9 -21.4Q390.6 -20.6 389.8 -19.3Q389.1 -18 389.1 -16.3L386.1 -17.9Q386.1 -21.2 387.6 -23.7Q389 -26.2 391.6 -27.7Q394.2 -29.1 397.4 -29.1Q400.6 -29.1 403 -27.5Q405.4 -26 406.9 -23.4Q408.3 -20.9 408.3 -18.1V0ZM381.4 0V-28.5H389.1V0ZM417.1 0V-40.3H424.8V0ZM410.4 -21.7V-28.5H431.5V-21.7ZM447.5 0.6Q443.1 0.6 439.6 -1.3Q436 -3.2 434 -6.6Q432 -10 432 -14.3Q432 -18.5 434 -21.9Q436 -25.2 439.4 -27.2Q442.8 -29.1 447 -29.1Q451.1 -29.1 454.3 -27.3Q457.4 -25.5 459.2 -22.2Q461 -19 461 -14.9Q461 -14.2 460.9 -13.4Q460.8 -12.6 460.6 -11.6L436.6 -11.5V-17.3L457 -17.3L453.9 -15Q453.8 -17.5 453 -19.2Q452.1 -20.9 450.7 -21.8Q449.2 -22.7 447 -22.7Q444.7 -22.7 443 -21.7Q441.3 -20.7 440.3 -18.8Q439.4 -17 439.4 -14.4Q439.4 -11.8 440.4 -9.9Q441.4 -8 443.2 -6.9Q445 -5.9 447.5 -5.9Q449.6 -5.9 451.4 -6.7Q453.2 -7.4 454.5 -8.9L459 -4.3Q457 -1.9 454 -0.6Q451 0.6 447.5 0.6Z"/></g></svg></p><span class="trait"></span><span class="position" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
+<div class="hero-grille">
 <div class="hero-texte">
-<p class="logo"><img src="logo.png" width="899" height="136" alt="referentiels-sante"></p>
-<h1>Le fichier FINESS en CSV, la CCAM, la <span class="insecable">CIM-10</span> et les médicaments en fichiers propres</h1>
+<h1>Le fichier FINESS en CSV, la CCAM, la <span class="insecable">CIM-10</span> et les médicaments <em>en fichiers propres</em></h1>
 
 <p class="intro">referentiels-sante télécharge les référentiels publics de la santé à leur source officielle et les convertit en CSV lisibles dans Excel, une base de données ou un script, et en JSON pour FINESS+, les nomenclatures NOS, la CIM-10 et les tarifs GHS. L'outil est libre, gratuit et tient en une commande.</p>
 
@@ -201,12 +241,14 @@
 
 </div>
 </div>
+</div>
 </section>
 
 <div class="paper">
 <div class="col">
+<section class="clause">
 <h2 id="pas-a-pas">Obtenir FINESS en CSV sous Windows, pas à pas</h2>
-
+<div>
 <p>Pas besoin d'être développeur, ni d'installer quoi que ce soit.</p>
 
 <h3 id="fichier-du-mois">Le plus simple : le fichier du mois, déjà converti</h3>
@@ -235,9 +277,12 @@
 <div class="note">
   <p>Derrière le proxy d'un établissement, les téléchargements peuvent être bloqués. Faites le premier essai depuis un poste avec un accès direct à internet, ou voyez les réglages avec votre DSI.</p>
 </div>
+</div>
+</section>
 
+<section class="clause">
 <h2 id="fichiers">Ce que contiennent les fichiers FINESS</h2>
-
+<div>
 <div class="tableau">
 <table class="fichiers">
   <thead><tr><th>Fichier</th><th>Contenu</th></tr></thead>
@@ -256,9 +301,12 @@
 </div>
 
 <p>Chaque colonne est rattachée au champ FINESS+ dont elle provient dans le <a href="https://github.com/Irreductix/referentiels-sante/blob/main/docs/FINESS.md">dictionnaire des colonnes</a>. Les libellés (catégorie d'établissement, statut juridique, département) viennent des nomenclatures officielles de l'Agence du Numérique en Santé.</p>
+</div>
+</section>
 
+<section class="clause">
 <h2 id="referentiels">Les autres référentiels</h2>
-
+<div>
 <div class="tableau">
 <table>
   <thead><tr><th>Référentiel</th><th>Publié par, dans quel format</th><th>Commande</th></tr></thead>
@@ -285,9 +333,12 @@
 <p>Pour la CCAM, la NABM, la LPP et les UCD, la page <a href="nomenclatures/">Nomenclatures</a> lit les fichiers convertis sur votre poste : recherche d'un code par son numéro ou son libellé, et contrôle d'une liste de codes à une date (codes fermés ou radiés, activité inexistante, cotation, tarif et prix en vigueur, entente préalable). L'Assurance Maladie ne permet pas de rediffuser ces nomenclatures, rien ne quitte votre poste.</p>
 
 <p>Chaque commande se lance de la même façon : <code>npx referentiels-sante ccam</code>, <code>npx referentiels-sante cim10 --edition 2025</code>, et ainsi de suite. <code>npx referentiels-sante ccam --date 2025-06-30</code> donne la CCAM telle qu'elle était à cette date. La NGAP n'est publiée en ligne qu'en PDF : la commande <code>ngap</code> convertit le document Word que l'Assurance Maladie communique sur demande.</p>
+</div>
+</section>
 
+<section class="clause">
 <h2 id="anomalies">Anomalies de FINESS+</h2>
-
+<div>
 <p>L'outil recopie la source sans la corriger. Deux défauts de FINESS+, signalés à l'ANS, ont été déclarés corrigés le 5 octobre 2026 :</p>
 
 <ul>
@@ -299,9 +350,12 @@
 <p>Les fichiers produits à partir d'un flux antérieur au 6 octobre 2026, dont le fichier du mois publié en octobre, contiennent encore ces défauts.</p>
 
 <p>La comparaison complète avec l'ancienne extraction, champ par champ, est détaillée dans la <a href="https://github.com/Irreductix/referentiels-sante/blob/main/docs/FINESS.md">documentation FINESS</a>.</p>
+</div>
+</section>
 
+<section class="clause">
 <h2 id="questions">Questions fréquentes</h2>
-
+<div>
 <h3>Je cherche un fichier finess.csv : pourquoi ne plus le trouver sur data.gouv.fr ?</h3>
 <p>L'extraction FINESS diffusée en CSV sur data.gouv.fr n'est plus mise à jour : ses dernières données datent du 4 mai 2026. Depuis le 20 juillet 2026, FINESS est publié par l'Agence du Numérique en Santé sous le nom FINESS+, en JSON. referentiels-sante reconstruit un CSV à partir de ce nouveau flux, y compris au format de l'ancien fichier. Le <a href="#fichier-du-mois">fichier du mois</a>, déjà converti, se télécharge directement.</p>
 
@@ -330,9 +384,12 @@
 
 <h3>Et si une source change de format ?</h3>
 <p>Les sources sont des pages web, pas des interfaces stables. Une vérification automatique tourne chaque lundi depuis les serveurs de GitHub : elle contrôle que les pages et les fichiers de chaque source répondent encore, et ouvre un ticket sur le dépôt en cas de panne. La CCAM fait exception : le site de l'Assurance Maladie refuse ces serveurs, elle se vérifie depuis un poste. Vous pouvez la lancer vous-même avec <code>npx referentiels-sante verifier</code>.</p>
+</div>
+</section>
 
+<section class="clause">
 <h2 id="developpeurs">Pour les développeurs</h2>
-
+<div>
 <p>Le paquet s'utilise aussi comme bibliothèque Node.js. Il expose les convertisseurs et un lecteur JSON en flux qui parcourt les 751 Mo de FINESS+ objet par objet, sans charger le fichier en mémoire.</p>
 
 <pre><code>import { finess, nos, lireCollection } from 'referentiels-sante';
@@ -345,12 +402,14 @@ const categories = await nos.chargerTable('TRE_R66-CategorieEtablissement');
 nos.indexLibelles(categories).get('355'); // 'Centre hospitalier (CH)'</code></pre>
 
 <p>Code sous licence MIT, testé à chaque modification sur Linux et Windows avec Node.js 22, 24 et 26. Les signalements d'écarts, les référentiels manquants et les contributions sont bienvenus sur <a href="https://github.com/Irreductix/referentiels-sante">GitHub</a>.</p>
+</div>
+</section>
 
 </div>
 </div>
 </main>
 
-<footer>
+<footer class="nuit">
 <div class="col">
 <p class="village"><a href="https://irreductix.fr/">Irréductix</a> : des outils libres pour le service public, construits à partir de données publiques.</p>
 <p>Écrit et maintenu par <a href="https://github.com/QuentinCazier">Quentin Cazier</a>. Code sous licence MIT. Les données produites restent la propriété de leurs producteurs et sont soumises à leurs licences. La date de conversion est inscrite dans les fichiers *-resume.json, et les fichiers du mois contiennent une mention de source complète ; ils sont décrits sur data.gouv.fr : <a href="https://www.data.gouv.fr/datasets/finess-en-csv-conversion-mensuelle-de-finess">FINESS en CSV</a>, <a href="https://www.data.gouv.fr/datasets/base-de-donnees-publique-des-medicaments-en-csv-conversion-mensuelle">Base des médicaments en CSV</a> et <a href="https://www.data.gouv.fr/datasets/ngap-en-csv-actes-coefficients-lettres-cles">NGAP en CSV</a>.</p>
