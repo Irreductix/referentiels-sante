@@ -171,7 +171,11 @@ export async function verifierCnam() {
       const journal = [];
       const trouve = await trouverFichiers(nom, { journal: (m) => journal.push(m) });
       const { version, fichiers } = trouve;
-      r.push(controlePage(nom, 'page de téléchargement', trouve, trouve.repli ? journal.join(' ; ') : `version ${version}, ${fichiers.length} fichier(s)`));
+      const detail = trouve.repli ? journal.join(' ; ') : `${trouve.origine} : version ${version}, ${fichiers.length} fichier(s)`;
+      // data.gouv.fr muet mais la page de la CNAM répond : les commandes marchent encore, on prévient seulement.
+      r.push(!trouve.repli && trouve.origine !== 'data.gouv.fr'
+        ? resultat(nom, 'fichiers courants', true, `${trouve.essais.join(' ; ')} ; ${detail}`, true)
+        : controlePage(nom, 'fichiers courants', trouve, detail));
       if (!trouve.repli) {
         const connue = VERSIONS_CONNUES[nom];
         const sondes = connue?.version === version ? [] : await sonderTout((connue?.fichiers ?? []).map((f) => f.url));
@@ -182,7 +186,7 @@ export async function verifierCnam() {
         r.push(controleFichier(nom, f.nom, s));
       }
     } catch (e) {
-      r.push(resultat(nom, 'page de téléchargement', false, e.message));
+      r.push(resultat(nom, 'fichiers courants', false, e.message));
     }
   }
   return r;

@@ -39,7 +39,7 @@ export async function actualiserReplis({ ecrire = false, fichier = FICHIER_REPLI
       const connue = replis.cnam[nom];
       if (t.repli || t.version === connue?.version) return;
       await proposer(nom, connue?.version ?? 'aucune', t.version, t.fichiers.map((f) => f.url), () => {
-        replis.cnam[nom] = { version: t.version, fichiers: t.fichiers.map(({ nom: n, url }) => ({ nom: n, url })) };
+        replis.cnam[nom] = { version: t.version, fichiers: t.fichiers.map(({ nom: n, url, sha1 }) => (sha1 ? { nom: n, url, sha1 } : { nom: n, url })) };
       });
     });
   }

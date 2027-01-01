@@ -97,9 +97,9 @@ Tables utilisées pour FINESS+ :
 
 | | |
 |---|---|
-| Adresse | <http://www.codage.ext.cnamts.fr/> : pages de téléchargement de la table nationale de biologie (nabm), de la LPP (tips) et des UCD (bdm_it) |
+| Adresse | jeux de la CNAM sur data.gouv.fr : <https://www.data.gouv.fr/datasets/codage-nomenclature-nabm/>, <https://www.data.gouv.fr/datasets/codage-nomenclature-lpp/>, <https://www.data.gouv.fr/datasets/codage-nomenclature-medicament-ucd/> ; en secours, les pages de <http://www.codage.ext.cnamts.fr/> |
 | Format | tables dBase en page de code DOS, plus des fichiers texte à longueur fixe non lus par l'outil |
-| Licence | pas de licence explicite ; contenu d'actes réglementaires. Convertisseur seul |
+| Licence | Licence Ouverte 2.0, indiquée sur les jeux de data.gouv.fr. Convertisseur seul |
 
 ## Sources envisagées ou écartées
 

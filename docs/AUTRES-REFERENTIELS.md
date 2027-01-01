@@ -54,9 +54,11 @@ fichiers. Les prix sont convertis en nombres, les dates en ISO 8601.
 
 ## NABM, LPP, UCD (Assurance Maladie)
 
-Source : pages de téléchargement de codage.ext.cnamts.fr, tables DBF en page
-de code DOS. Le numéro de version change à chaque publication ; l'outil lit la
-page pour trouver les fichiers courants.
+Source : jeux de la Caisse nationale de l'Assurance Maladie sur data.gouv.fr
+(codage-nomenclature-nabm, codage-nomenclature-lpp,
+codage-nomenclature-medicament-ucd), archives de tables DBF en page de code DOS.
+Le numéro de version change à chaque publication ; l'outil retient l'archive DBF
+la plus récente du jeu et contrôle son empreinte SHA-1 avant de la convertir.
 
 ```bash
 referentiels-sante nabm    # nomenclature des actes de biologie médicale : fiche, historique, incompatibilités
@@ -75,9 +77,9 @@ publie pas de dictionnaire, les descriptions sont déduites du nom des colonnes
 et des valeurs observées, et signalées comme telles. Trois colonnes de
 l'historique LPP (`pecp01` à `pecp03`) restent non documentées.
 
-Si la page de téléchargement est injoignable ou méconnaissable, l'outil se
-rabat sur la dernière version connue, inscrite dans `src/replis.json`, et le
-dit dans son journal. La commande `verifier` signale quand cette version de
+Si data.gouv.fr ne répond pas, l'outil essaie les anciennes pages de
+téléchargement de codage.ext.cnamts.fr, puis se rabat sur la dernière version
+connue, inscrite dans `src/replis.json`, et le dit dans son journal. La commande `verifier` signale quand cette version de
 repli est dépassée, et la commande `replis` la met à jour (voir plus bas).
 
 ## N'importe quel DBF

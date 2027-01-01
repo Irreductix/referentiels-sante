@@ -1,5 +1,9 @@
 # Journal des versions
 
+## Prochaine version
+
+- Commandes `nabm`, `lpp` et `ucd` : les fichiers sont cherchés d'abord dans les jeux de la CNAM sur data.gouv.fr, où l'Assurance Maladie publie les mêmes tables DBF. Le serveur codage.ext.cnamts.fr ne répond plus depuis fin décembre 2026 (ticket #22) ; ses pages restent essayées en secours, avant la dernière version connue. L'empreinte SHA-1 publiée sur data.gouv.fr est contrôlée après le téléchargement. Les noms et les colonnes des CSV produits ne changent pas.
+
 ## 0.9.1 (décembre 2026)
 
 - FINESS, activités : correction des capacités. Le calcul lisait les codes `statutCapacite` d'une version antérieure de la règle de l'ANS, corrigée par elle le 17 septembre 2026. `capacite_autorisee` valait toujours `0` (code `01`, absent du flux) ; elle lit désormais le code `09`. `capacite_installee` reprenait la capacité autorisée recopiée sur l'activité exercée (code `09`) ; elle lit désormais la capacité installée (code `08`). Les fichiers publiés depuis septembre 2026 portent ces deux erreurs. Un test vérifie maintenant les deux codes sur un exemple où ils diffèrent.

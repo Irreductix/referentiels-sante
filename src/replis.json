@@ -4,50 +4,29 @@
       "version": "107",
       "fichiers": [
         {
-          "nom": "NABM_FICHE_TOT107.dbf",
-          "url": "http://www.codage.ext.cnamts.fr/codif/nabm/download_file.php?filename=nabm/NABM_FICHE_TOT107.dbf"
-        },
-        {
-          "nom": "NABM_HISTO_TOT107.dbf",
-          "url": "http://www.codage.ext.cnamts.fr/codif/nabm/download_file.php?filename=nabm/NABM_HISTO_TOT107.dbf"
-        },
-        {
-          "nom": "NABM_INCOMP_TOT107.dbf",
-          "url": "http://www.codage.ext.cnamts.fr/codif/nabm/download_file.php?filename=nabm/NABM_INCOMP_TOT107.dbf"
+          "nom": "NABM_DBF_107.zip",
+          "url": "https://static.data.gouv.fr/resources/codage-nomenclature-nabm/e9bcb8da-7404-4a77-9c32-664e5b465e60/20261215-155414/nabm-dbf-107.zip",
+          "sha1": "55228716435bec5d0e220d016f6f44e5458dbd62"
         }
       ]
     },
     "lpp": {
-      "version": "915",
+      "version": "916",
       "fichiers": [
         {
-          "nom": "LPP915.zip",
-          "url": "http://www.codage.ext.cnamts.fr/codif/tips/download_file.php?filename=tips/LPP915.zip"
+          "nom": "LPP_DBF_00916.zip",
+          "url": "https://static.data.gouv.fr/resources/codage-nomenclature-lpp/840f1e68-d9dc-4829-8a98-d9b00072e39e/20261222-155421/lpp-dbf-00916.zip",
+          "sha1": "15990bb47717fcc6ac364cb4c1e68881ac845a96"
         }
       ]
     },
     "ucd": {
-      "version": "00816",
+      "version": "00817",
       "fichiers": [
         {
-          "nom": "ucd_total_00816_20261217.dbf",
-          "url": "http://www.codage.ext.cnamts.fr/codif/bdm_it/download_file.php?filename=bdm_it/ucd_total_00816_20261217.dbf"
-        },
-        {
-          "nom": "ucd_maj_00816_20261217.dbf",
-          "url": "http://www.codage.ext.cnamts.fr/codif/bdm_it/download_file.php?filename=bdm_it/ucd_maj_00816_20261217.dbf"
-        },
-        {
-          "nom": "ucd_histo_prix_00816_20261217.dbf",
-          "url": "http://www.codage.ext.cnamts.fr/codif/bdm_it/download_file.php?filename=bdm_it/ucd_histo_prix_00816_20261217.dbf"
-        },
-        {
-          "nom": "retro_histo_taux_00816_20261217.dbf",
-          "url": "http://www.codage.ext.cnamts.fr/codif/bdm_it/download_file.php?filename=bdm_it/retro_histo_taux_00816_20261217.dbf"
-        },
-        {
-          "nom": "retro_histo_cout_sup_00816_20261217.dbf",
-          "url": "http://www.codage.ext.cnamts.fr/codif/bdm_it/download_file.php?filename=bdm_it/retro_histo_cout_sup_00816_20261217.dbf"
+          "nom": "UCD_DBF_00817.zip",
+          "url": "https://static.data.gouv.fr/resources/codage-nomenclature-medicament-ucd/7c6eabe1-6ca7-47e8-96cb-d3269ab135c1/20261223-161419/ucd-dbf-00817.zip",
+          "sha1": "5c57b6ec493e1dad72e94fc6499ca214abe69162"
         }
       ]
     }

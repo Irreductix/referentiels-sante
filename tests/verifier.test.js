@@ -60,7 +60,10 @@ test('les versions de repli CNAM couvrent chaque source', () => {
   for (const nom of Object.keys(SOURCES)) {
     assert.ok(VERSIONS_CONNUES[nom], `repli manquant pour ${nom}`);
     assert.ok(VERSIONS_CONNUES[nom].fichiers.length > 0);
-    for (const f of VERSIONS_CONNUES[nom].fichiers) assert.match(f.url, /^http:\/\/www\.codage\.ext\.cnamts\.fr\//);
+    for (const f of VERSIONS_CONNUES[nom].fichiers) {
+      assert.match(f.url, /^https:\/\/static\.data\.gouv\.fr\/resources\/codage-/);
+      assert.match(f.sha1, /^[0-9a-f]{40}$/, 'l’empreinte publiée sur data.gouv.fr est gardée');
+    }
   }
 });
 
