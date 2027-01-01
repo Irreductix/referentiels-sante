@@ -290,7 +290,7 @@
 </div>
 <aside class="apropos">
 <h2>À propos de cet outil</h2>
-<p>L'Assurance Maladie ne permet pas de rediffuser ces nomenclatures : la page lit les fichiers que le convertisseur a produits sur votre poste, et rien n'en sort. Aucune requête, pas de cookie, pas de traceur, pas de compte.</p>
+<p>La page lit les fichiers convertis que vous lui donnez, sur votre poste, et rien n'en sort. Aucune requête, pas de cookie, pas de traceur, pas de compte.</p>
 <p class="etat" id="etat"><span class="pastille"></span><span id="etat-texte">Aucun fichier chargé : déposez ci-dessous les fichiers convertis.</span></p>
 <details>
 <summary>Quels fichiers charger</summary>
@@ -391,6 +391,7 @@
 <details class="carte">
 <summary>Obtenir les fichiers</summary>
 <div class="corps">
+<p>Pour la NABM, la LPP et les UCD, le plus simple : les archives du mois, déjà converties, à une adresse qui ne change pas : <a href="https://github.com/Irreductix/referentiels-sante/releases/download/donnees-du-mois/nabm.zip">nabm.zip</a>, <a href="https://github.com/Irreductix/referentiels-sante/releases/download/donnees-du-mois/lpp.zip">lpp.zip</a> et <a href="https://github.com/Irreductix/referentiels-sante/releases/download/donnees-du-mois/ucd.zip">ucd.zip</a>. Décompressez-les et déposez ici les fichiers. La CCAM, elle, se convertit sur votre poste :</p>
 <ol>
 <li>Avec la <a href="https://github.com/Irreductix/referentiels-sante/releases/latest">version Windows</a> de l'outil, qui n'installe rien : double-cliquez sur <code>Convertir.cmd</code> et choisissez CCAM, NABM, LPP ou UCD ; le dossier <code>donnees\ccam</code> (ou <code>nabm</code>, <code>lpp</code>, <code>ucd</code>) s'ouvre à la fin.</li>
 <li>Avec Node.js : <code>npx referentiels-sante ccam</code>, puis <code>nabm</code>, <code>lpp</code>, <code>ucd</code> ; les fichiers sortent dans <code>data\ccam</code>, <code>data\nabm</code>, et ainsi de suite.</li>

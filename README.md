@@ -58,7 +58,7 @@ sont documentés et viennent de la source ([docs/FINESS.md](docs/FINESS.md)).
 **Les fichiers déjà convertis.** FINESS+ et la base publique des médicaments
 sont sous Licence Ouverte : ils sont convertis et publiés le 2 de chaque mois
 dans les [releases](https://github.com/irreductix/referentiels-sante/releases)
-(`finess-AAAAMM`, `bdpm-AAAAMM`), avec un fichier `MENTION-SOURCE.txt` qui
+(`finess-AAAAMM`, `bdpm-AAAAMM`, `cnam-AAAAMM`), avec un fichier `MENTION-SOURCE.txt` qui
 donne le producteur, la licence et la date des données. `AAAAMM` est le mois de
 publication : l'archive FINESS contient le dernier instantané mensuel paru à
 cette date, celui du mois précédent, dont le nom figure dans
@@ -67,6 +67,7 @@ adresse :
 
 - FINESS+ : <https://github.com/Irreductix/referentiels-sante/releases/download/donnees-du-mois/finess.zip> ; chacun de ses fichiers CSV est aussi publié seul, à l'adresse `.../donnees-du-mois/finess-<nom>.csv`, par exemple <https://github.com/Irreductix/referentiels-sante/releases/download/donnees-du-mois/finess-etablissements.csv> et <https://github.com/Irreductix/referentiels-sante/releases/download/donnees-du-mois/finess-activites.csv>
 - médicaments : <https://github.com/Irreductix/referentiels-sante/releases/download/donnees-du-mois/bdpm.zip>
+- NABM, LPP et UCD de l'Assurance Maladie, une archive par table : <https://github.com/Irreductix/referentiels-sante/releases/download/donnees-du-mois/nabm.zip>, <https://github.com/Irreductix/referentiels-sante/releases/download/donnees-du-mois/lpp.zip> et <https://github.com/Irreductix/referentiels-sante/releases/download/donnees-du-mois/ucd.zip>
 - NGAP : <https://github.com/Irreductix/referentiels-sante/releases/download/donnees-du-mois/ngap.zip>, refaite à chaque version du document obtenue de l'Assurance Maladie ; sa date de version est dans `MENTION-SOURCE.txt`
 
 Les autres référentiels ne sont jamais publiés tout convertis : leur licence ne

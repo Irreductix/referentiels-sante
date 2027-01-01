@@ -100,6 +100,35 @@ export function mentionNgap({ resume, version }) {
   ].join(FIN) + FIN;
 }
 
+const JEUX_CNAM = {
+  nabm: { titre: 'Nomenclature des actes de biologie médicale (NABM)', jeu: 'codage-nomenclature-nabm' },
+  lpp: { titre: 'Liste des produits et prestations (LPP)', jeu: 'codage-nomenclature-lpp' },
+  ucd: { titre: 'Unités communes de dispensation (UCD)', jeu: 'codage-nomenclature-medicament-ucd' },
+};
+
+export function mentionCnam({ type, resume, version }) {
+  const { titre, jeu } = JEUX_CNAM[type];
+  return [
+    `${titre} convertie en CSV par referentiels-sante ${version}`,
+    '',
+    "Source : Caisse nationale de l'Assurance Maladie (Cnam), tables DBF publiées sur data.gouv.fr",
+    `  https://www.data.gouv.fr/datasets/${jeu}/`,
+    'Licence : Licence Ouverte 2.0, https://www.data.gouv.fr/pages/legal/licences/etalab-2.0',
+    `Version de la table : ${resume.version}${resume.publie ? `, mise en ligne par la Cnam le ${jour(resume.publie)}` : ''}`,
+    `Fichiers d'origine : ${(resume.fichiersSources ?? []).join(', ')}`,
+    `Conversion : ${jour(resume.converti)}`,
+    '',
+    "Ces fichiers recopient les tables de la Cnam, une table par fichier, avec les mêmes colonnes : encodage",
+    `UTF-8, dates au format ISO${type === 'nabm' ? ', code de l\'acte écrit sur quatre chiffres' : ''}. La Cnam ne les a ni produits ni validés.`,
+    'Seuls les textes publiés au Journal officiel font foi.',
+    `Description des colonnes : ${type}-colonnes.md, dans cette archive`,
+    `Outil et signalements : ${DEPOT}`,
+    '',
+    'Vous utilisez ces fichiers ? Dites-nous en une ligne ce qui vous manque ou ce qui vous gêne :',
+    'contact@irreductix.fr. Les prochaines améliorations sont choisies d\'après ces retours.',
+  ].join(FIN) + FIN;
+}
+
 export function ecrireMention(type, dossier, version) {
   const lire = (nom) => {
     const chemin = join(dossier, nom);
@@ -118,8 +147,12 @@ export function ecrireMention(type, dossier, version) {
     const resume = lire('ngap-resume.json');
     if (!resume) throw new Error(`ngap-resume.json absent de ${dossier}`);
     texte = mentionNgap({ resume, version });
+  } else if (JEUX_CNAM[type]) {
+    const resume = lire(`${type}-resume.json`);
+    if (!resume) throw new Error(`${type}-resume.json absent de ${dossier}`);
+    texte = mentionCnam({ type, resume, version });
   } else {
-    throw new Error(`type inconnu : ${type} (finess, bdpm ou ngap)`);
+    throw new Error(`type inconnu : ${type} (finess, bdpm, ngap, nabm, lpp ou ucd)`);
   }
   const chemin = join(dossier, 'MENTION-SOURCE.txt');
   writeFileSync(chemin, texte);

@@ -78,7 +78,8 @@ export function choisirArchive(nom, fiche) {
   const { r, m } = archives[0];
   const fichier = { nom: r.title, url: r.url };
   if (r.checksum?.type === 'sha1' && r.checksum.value) fichier.sha1 = r.checksum.value.toLowerCase();
-  return { version: ecrireVersion(nom, m[1]), fichiers: [fichier] };
+  const publie = String(r.last_modified ?? r.created_at ?? '').slice(0, 10) || null;
+  return { version: ecrireVersion(nom, m[1]), fichiers: [fichier], publie };
 }
 
 function lirePageCnam(nom, html) {
@@ -176,7 +177,7 @@ export const FORMATS = {
  */
 export async function exporterTableCnam(nom, { sortie, cache = '.cache', forcer = false, encodage = 'cp850', journal = () => {} } = {}) {
   const source = SOURCES[nom];
-  const { version, fichiers, page } = await trouverFichiers(nom, { journal });
+  const { version, fichiers, page, origine, publie = null } = await trouverFichiers(nom, { journal });
   const dossierCache = join(cache, nom, version);
   const dossierDbf = join(dossierCache, 'dbf');
   mkdirSync(dossierDbf, { recursive: true });
@@ -210,7 +211,7 @@ export async function exporterTableCnam(nom, { sortie, cache = '.cache', forcer 
   writeFileSync(join(dossierSortie, `${nom}-colonnes.md`), documentation);
 
   const resume = {
-    source: page, libelle: source.libelle, version, converti: new Date().toISOString(),
+    source: page, origine, publie, libelle: source.libelle, version, converti: new Date().toISOString(),
     fichiersSources: fichiers.map((f) => f.nom), tables, dictionnaire: `${nom}-colonnes.md`,
   };
   writeFileSync(join(dossierSortie, `${nom}-resume.json`), JSON.stringify(resume, null, 2) + '\n');

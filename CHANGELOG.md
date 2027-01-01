@@ -3,6 +3,7 @@
 ## Prochaine version
 
 - Commandes `nabm`, `lpp` et `ucd` : les fichiers sont cherchés d'abord dans les jeux de la CNAM sur data.gouv.fr, où l'Assurance Maladie publie les mêmes tables DBF. Le serveur codage.ext.cnamts.fr ne répond plus depuis fin décembre 2026 (ticket #22) ; ses pages restent essayées en secours, avant la dernière version connue. L'empreinte SHA-1 publiée sur data.gouv.fr est contrôlée après le téléchargement. Les noms et les colonnes des CSV produits ne changent pas.
+- Publication mensuelle : les tables NABM, LPP et UCD, sous Licence Ouverte 2.0 sur data.gouv.fr, sont publiées converties le 2 de chaque mois, une archive par nomenclature avec sa mention de source : release `cnam-AAAAMM` et adresses fixes `donnees-du-mois/nabm.zip`, `lpp.zip` et `ucd.zip`. La publication s'arrête si la Cnam ne sert pas ses fichiers le jour même ou si une table paraît tronquée. Le résumé de chaque table dit d'où viennent les fichiers (`origine`) et quand la Cnam les a mis en ligne (`publie`).
 
 ## 0.9.1 (décembre 2026)
 

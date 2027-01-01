@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { ORGANISATION_CNAM, VERSIONS_CONNUES, choisirArchive, ecrireVersion, trouverFichiers } from '../src/cnam/index.js';
 
 const archive = (titre, id, sha1 = 'A'.repeat(40)) => ({
-  title: titre, url: `https://static.data.gouv.fr/resources/codage-nomenclature-medicament-ucd/${id}/${titre.toLowerCase()}`,
+  title: titre, last_modified: '2026-12-23T16:14:19.644000+00:00', url: `https://static.data.gouv.fr/resources/codage-nomenclature-medicament-ucd/${id}/${titre.toLowerCase()}`,
   checksum: { type: 'sha1', value: sha1 },
 });
 const FICHE_UCD = {
@@ -22,6 +22,7 @@ test('data.gouv.fr : la plus récente archive DBF est retenue, quelle que soit l
   assert.deepEqual(t.fichiers.map((f) => f.nom), ['UCD_DBF_00817.zip']);
   assert.match(t.fichiers[0].url, /\/v817\//);
   assert.equal(t.fichiers[0].sha1, '5c57b6ec493e1dad72e94fc6499ca214abe69162');
+  assert.equal(t.publie, '2026-12-23', 'date de mise en ligne par la CNAM, pour la mention de source');
 });
 
 test('les numéros de version s’écrivent comme avant le passage à data.gouv.fr', () => {

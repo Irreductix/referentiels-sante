@@ -99,7 +99,7 @@ Tables utilisées pour FINESS+ :
 |---|---|
 | Adresse | jeux de la CNAM sur data.gouv.fr : <https://www.data.gouv.fr/datasets/codage-nomenclature-nabm/>, <https://www.data.gouv.fr/datasets/codage-nomenclature-lpp/>, <https://www.data.gouv.fr/datasets/codage-nomenclature-medicament-ucd/> ; en secours, les pages de <http://www.codage.ext.cnamts.fr/> |
 | Format | tables dBase en page de code DOS, plus des fichiers texte à longueur fixe non lus par l'outil |
-| Licence | Licence Ouverte 2.0, indiquée sur les jeux de data.gouv.fr. Convertisseur seul |
+| Licence | Licence Ouverte 2.0, indiquée sur les jeux de data.gouv.fr. Tables converties republiées chaque mois, avec leur mention de source |
 
 ## Sources envisagées ou écartées
 

@@ -79,7 +79,14 @@ l'historique LPP (`pecp01` à `pecp03`) restent non documentées.
 
 Si data.gouv.fr ne répond pas, l'outil essaie les anciennes pages de
 téléchargement de codage.ext.cnamts.fr, puis se rabat sur la dernière version
-connue, inscrite dans `src/replis.json`, et le dit dans son journal. La commande `verifier` signale quand cette version de
+connue, inscrite dans `src/replis.json`, et le dit dans son journal.
+
+Les tables converties sont aussi publiées le 2 de chaque mois, une archive par
+nomenclature, avec `MENTION-SOURCE.txt` et le dictionnaire des colonnes : release
+`cnam-AAAAMM`, et toujours aux mêmes adresses `donnees-du-mois/nabm.zip`,
+`lpp.zip` et `ucd.zip`. Rien n'est publié si la Cnam ne sert pas ses fichiers
+ce jour-là (la version connue peut être ancienne) ou si une table paraît
+tronquée. La commande `verifier` signale quand cette version de
 repli est dépassée, et la commande `replis` la met à jour (voir plus bas).
 
 ## N'importe quel DBF

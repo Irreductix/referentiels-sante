@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { ecrireMention, mentionBdpm, mentionFiness, mentionNgap } from '../.github/scripts/mention-source.mjs';
+import { ecrireMention, mentionBdpm, mentionCnam, mentionFiness, mentionNgap } from '../.github/scripts/mention-source.mjs';
 import { dossierTemp } from './_util.js';
 
 const structures = {
@@ -85,4 +85,27 @@ test('la mention FINESS dit combien de positions ont été calculées, quand il 
   assert.ok(avec.includes('Positions calculées : 53506 établissements dont le flux donne x et y sans latitude ni longitude ; colonne latitude_longitude_origine'));
   assert.ok(!mentionFiness({ structures, activites, version: '1.2.3' }).includes('Positions calculées'));
   assert.ok(!mentionFiness({ structures: { ...structures, etablissementsPositionCalculee: 0 }, activites, version: '1.2.3' }).includes('Positions calculées'));
+});
+
+test('la mention NABM, LPP ou UCD cite la Cnam, la licence, la version et sa date de mise en ligne', () => {
+  const resume = {
+    source: 'https://www.data.gouv.fr/datasets/codage-nomenclature-medicament-ucd/', origine: 'data.gouv.fr', publie: '2026-12-23',
+    version: '00817', converti: '2027-01-02T04:20:00.000Z', fichiersSources: ['UCD_DBF_00817.zip'],
+  };
+  const texte = mentionCnam({ type: 'ucd', resume, version: '1.2.3' });
+  assert.match(texte, /^Unités communes de dispensation \(UCD\) convertie en CSV par referentiels-sante 1\.2\.3/);
+  assert.match(texte, /Caisse nationale de l'Assurance Maladie/);
+  assert.match(texte, /https:\/\/www\.data\.gouv\.fr\/datasets\/codage-nomenclature-medicament-ucd\//);
+  assert.match(texte, /Licence Ouverte 2\.0/);
+  assert.match(texte, /Version de la table : 00817, mise en ligne par la Cnam le 2026-12-23/);
+  assert.match(texte, /Fichiers d'origine : UCD_DBF_00817\.zip/);
+  assert.match(texte, /Conversion : 2027-01-02/);
+  assert.doesNotMatch(texte, /quatre chiffres/, 'le code sur quatre chiffres ne concerne que la NABM');
+  assert.match(mentionCnam({ type: 'nabm', resume, version: '1' }), /code de l'acte écrit sur quatre chiffres/);
+  assert.match(mentionCnam({ type: 'lpp', resume: { ...resume, publie: null, version: '916' }, version: '1' }), /Version de la table : 916\r\n/);
+  assert.ok(texte.endsWith('\r\n'));
+  const dossier = dossierTemp();
+  writeFileSync(join(dossier, 'nabm-resume.json'), JSON.stringify({ ...resume, version: '107' }));
+  assert.match(readFileSync(ecrireMention('nabm', dossier, '1'), 'utf8'), /^Nomenclature des actes de biologie médicale \(NABM\)/);
+  assert.throws(() => ecrireMention('lpp', dossier, '1'), /lpp-resume\.json absent/);
 });

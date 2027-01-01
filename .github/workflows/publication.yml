@@ -1,12 +1,13 @@
 name: Publication mensuelle des fichiers convertis
 
-# Le 2 de chaque mois, convertit le dernier instantané mensuel FINESS+ et la base
-# publique des médicaments, et les publie dans les releases du mois (finess-AAAAMM,
-# bdpm-AAAAMM, AAAAMM étant le mois de publication) et dans la release
-# donnees-du-mois, dont les adresses ne changent jamais. Seules ces deux sources,
-# sous Licence Ouverte, sont rediffusées ; chaque archive contient
-# MENTION-SOURCE.txt. Les autres référentiels n'ont pas de licence de réutilisation
-# explicite et ne sont jamais publiés ici (voir docs/SOURCES.md).
+# Le 2 de chaque mois, convertit le dernier instantané mensuel FINESS+, la base
+# publique des médicaments et les tables NABM, LPP et UCD de l'Assurance Maladie, et
+# les publie dans les releases du mois (finess-AAAAMM, bdpm-AAAAMM, cnam-AAAAMM,
+# AAAAMM étant le mois de publication) et dans la release donnees-du-mois, dont les
+# adresses ne changent jamais. Seules ces sources, sous Licence Ouverte, sont
+# rediffusées ; chaque archive contient MENTION-SOURCE.txt. Les autres référentiels
+# n'ont pas de licence de réutilisation explicite et ne sont jamais publiés ici
+# (voir docs/SOURCES.md).
 # Les passages des 3 et 4 rattrapent un passage du 2 retardé ou échoué, ou un
 # instantané FINESS+ déposé en retard : un mois déjà publié n'est pas retouché, sauf
 # lancement manuel avec « refaire » ; même alors, les adresses restent valides. Un
@@ -23,7 +24,7 @@ on:
       cibles:
         description: Référentiels à publier
         type: choice
-        options: [tous, finess, bdpm]
+        options: [tous, finess, bdpm, cnam]
         default: tous
       refaire:
         description: Reconvertir et remplacer les fichiers si la release du mois existe déjà
@@ -57,14 +58,16 @@ jobs:
 
       - name: Release à adresse fixe
         run: |
+          base="https://github.com/${GITHUB_REPOSITORY}/releases/download/${STABLE}"
+          notes="Dernières archives converties, toujours aux mêmes adresses : ${base}/finess.zip, ${base}/bdpm.zip, ${base}/nabm.zip, ${base}/lpp.zip et ${base}/ucd.zip. Elles sont remplacées le 2 de chaque mois. L'historique mois par mois est dans les releases finess-AAAAMM, bdpm-AAAAMM et cnam-AAAAMM. La NGAP (${base}/ngap.zip) est refaite à chaque version du document obtenue de l'Assurance Maladie."
           if ! gh release view "$STABLE" > /dev/null 2>&1; then
-            base="https://github.com/${GITHUB_REPOSITORY}/releases/download/${STABLE}"
-            gh release create "$STABLE" --latest=false --title "Fichiers du mois, adresse fixe" \
-              --notes "Dernières archives converties, toujours aux mêmes adresses : ${base}/finess.zip et ${base}/bdpm.zip. Elles sont remplacées le 2 de chaque mois. L'historique mois par mois est dans les releases finess-AAAAMM et bdpm-AAAAMM."
+            gh release create "$STABLE" --latest=false --title "Fichiers du mois, adresse fixe" --notes "$notes"
+          else
+            gh release edit "$STABLE" --notes "$notes"
           fi
 
       - name: FINESS+ (structures et activités)
-        if: inputs.cibles != 'bdpm'
+        if: inputs.cibles != 'bdpm' && inputs.cibles != 'cnam'
         run: |
           etiquette="finess-$(date -u +%Y%m)"
           archive="sortie/${etiquette}.zip"
@@ -148,7 +151,7 @@ jobs:
 
       # La base des médicaments passe après FINESS et tourne même si FINESS échoue.
       - name: Base publique des médicaments
-        if: ${{ !cancelled() && inputs.cibles != 'finess' }}
+        if: ${{ !cancelled() && inputs.cibles != 'finess' && inputs.cibles != 'cnam' }}
         run: |
           etiquette="bdpm-$(date -u +%Y%m)"
           archive="sortie/${etiquette}.zip"
@@ -197,6 +200,57 @@ jobs:
             done
             gh workflow run site.yml --ref "${GITHUB_REF_NAME:-main}"
           fi
+
+      # Les tables de l'Assurance Maladie passent en dernier et tournent même si les autres échouent.
+      - name: Tables de l'Assurance Maladie (NABM, LPP, UCD)
+        if: ${{ !cancelled() && (github.event_name == 'schedule' || inputs.cibles == 'tous' || inputs.cibles == 'cnam') }}
+        run: |
+          mois=$(date -u +%Y%m)
+          etiquette="cnam-${mois}"
+          mkdir -p sortie
+          if [ "$(gh release view "$etiquette" --json isDraft --jq .isDraft 2>/dev/null)" = "true" ]; then
+            gh release delete "$etiquette" --yes
+          fi
+          publiee() { gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${etiquette}" > /dev/null 2>&1; }
+          if publiee && [ "$REFAIRE" != "true" ]; then
+            echo "La release $etiquette existe déjà : elle est conservée telle quelle."
+            for nom in nabm lpp ucd; do
+              taille_mois=$(gh release view "$etiquette" --json assets --jq ".assets[] | select(.name == \"${nom}-${mois}.zip\") | .size")
+              taille_fixe=$(gh release view "$STABLE" --json assets --jq ".assets[] | select(.name == \"${nom}.zip\") | .size")
+              if [ -n "$taille_mois" ] && [ "$taille_mois" != "$taille_fixe" ]; then
+                gh release download "$etiquette" --pattern "${nom}-${mois}.zip" --dir sortie --clobber
+                bash .github/scripts/remplacer-piece.sh "$STABLE" "sortie/${nom}-${mois}.zip" "${nom}.zip"
+              fi
+            done
+            exit 0
+          fi
+          for nom in nabm lpp ucd; do
+            node src/cli.js "$nom" --sortie "sortie/${nom}"
+          done
+          # La version connue peut dater de plusieurs semaines : on ne publie que ce que la
+          # Cnam sert le jour même. Des tables trop courtes trahiraient une source tronquée.
+          node .github/scripts/controle-cnam.mjs sortie
+          pieces=()
+          versions=()
+          for nom in nabm lpp ucd; do
+            node .github/scripts/mention-source.mjs "$nom" "sortie/${nom}"
+            (cd "sortie/${nom}" && zip -q -9 "../${nom}-${mois}.zip" ./*)
+            pieces+=("sortie/${nom}-${mois}.zip" "sortie/${nom}/${nom}-resume.json")
+            versions+=("${nom^^} $(node -p "require('./sortie/${nom}/${nom}-resume.json').version")")
+          done
+          liste=$(IFS=,; echo "${versions[*]}" | sed 's/,/, /g')
+          notes="Tables de l'Assurance Maladie converties en CSV UTF-8, une table par fichier, avec les mêmes colonnes : ${liste}. Source : Caisse nationale de l'Assurance Maladie, jeux codage-nomenclature-nabm, codage-nomenclature-lpp et codage-nomenclature-medicament-ucd sur data.gouv.fr, Licence Ouverte 2.0. Détail dans le MENTION-SOURCE.txt de chaque archive et docs/AUTRES-REFERENTIELS.md."
+          if publiee; then
+            for f in "${pieces[@]}"; do
+              bash .github/scripts/remplacer-piece.sh "$etiquette" "$f"
+            done
+            gh release edit "$etiquette" --notes "$notes"
+          else
+            gh release create "$etiquette" "${pieces[@]}" --latest=false --title "NABM, LPP et UCD $(date -u +%Y-%m)" --notes "$notes"
+          fi
+          for nom in nabm lpp ucd; do
+            bash .github/scripts/remplacer-piece.sh "$STABLE" "sortie/${nom}-${mois}.zip" "${nom}.zip"
+          done
 
       # Les fiches data.gouv.fr pointent vers les adresses fixes : le fichier y est toujours
       # le dernier. Cette étape met à jour leur date et leur description, si la clé est fournie.
