@@ -82,7 +82,7 @@ Tables utilisées pour FINESS+ :
 | | |
 |---|---|
 | Producteur | ATIH, d'après la CIM-10 de l'OMS, avec les extensions françaises |
-| Adresse | pages annuelles « CIM-10 FR à usage PMSI » de l'ATIH, fichier ClaML (XML) et PDF |
+| Adresse | pages annuelles « CIM-10 FR à usage PMSI » de l'ATIH, fichier ClaML (XML) et PDF ; pour 2027, kit de nomenclature au format texte (LIBCIM10MULTI.TXT) |
 | Licence | droits de l'OMS et de l'ATIH (mention « Copyright WHO, ATIH » dans le fichier) ; usage PMSI. Convertisseur seul, aucune redistribution |
 
 ### Base de données publique des médicaments (ANSM, HAS, UNCAM)

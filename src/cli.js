@@ -12,7 +12,7 @@ import { convertirStructures, convertirActivites } from './finess/convertir.js';
 import { exporterTables, TABLES } from './nos/index.js';
 import { exporterTarifs, ARCHIVES } from './ghs/index.js';
 import { exporterCcam, convertirTableDbf } from './ccam/index.js';
-import { exporterCim10, EDITIONS } from './cim10/index.js';
+import { exporterCim10, EDITIONS, EDITIONS_TEXTE } from './cim10/index.js';
 import { exporterBdpm } from './bdpm/index.js';
 import { exporterTableCnam, SOURCES } from './cnam/index.js';
 import { exporterCommunes } from './communes/index.js';
@@ -29,7 +29,7 @@ Usage
   referentiels-sante nos       [TABLE ...]     (défaut : les tables utilisées pour FINESS)
   referentiels-sante ghs       [--annee 2026 | --source <zip ou URL>]
   referentiels-sante ccam      [--brut] [--date AAAA-MM-JJ] [--dossier-dbf <dossier>]
-  referentiels-sante cim10     [--edition 2025 | --source <zip ou xml>]
+  referentiels-sante cim10     [--edition 2025 | --edition 2027 | --source <zip, xml ou txt>]
   referentiels-sante bdpm      [FICHIER ...]   (défaut : les dix fichiers pris en charge : specialites, presentations, compositions…)
   referentiels-sante nabm | lpp | ucd          tables de codage de l'Assurance Maladie
   referentiels-sante communes  [--annee 2026]  code officiel géographique de l'INSEE : communes, arrondissements, outre-mer
@@ -52,6 +52,7 @@ Exemples
   referentiels-sante ccam                       actes, activités, phases, tarifs par grille, chapitres, notes
   referentiels-sante ccam --date 2025-06-30     la CCAM telle qu'en vigueur à cette date
   referentiels-sante cim10 --edition 2025       codes CIM-10 FR à usage PMSI avec hiérarchie et rubriques
+  referentiels-sante cim10 --edition 2027       codes, libellés et restrictions PMSI (kit au format texte)
   referentiels-sante bdpm specialites presentations
   referentiels-sante communes                   codes et libellés des communes, pour lire les codes commune de FINESS
   referentiels-sante ngap NGAP.docx             actes de la NGAP : désignation, coefficient, lettre clé, accord préalable
@@ -151,7 +152,10 @@ async function principal(argv) {
   if (commande === 'cim10') {
     const edition = values.edition ? Number(values.edition) : (values.source ? undefined : Math.max(...Object.keys(EDITIONS).map(Number)));
     const resume = await exporterCim10({ ...commun, edition, source: values.source, sortie: values.sortie ?? 'data/cim10' });
-    journal(`${resume.version ?? 'CIM-10'} : ${resume.codes} codes (${Object.entries(resume.parNiveau).map(([k, v]) => `${v} ${k}`).join(', ')})`);
+    if (resume.parNiveau) journal(`${resume.version ?? 'CIM-10'} : ${resume.codes} codes (${Object.entries(resume.parNiveau).map(([k, v]) => `${v} ${k}`).join(', ')})`);
+    else journal(`CIM-10${resume.edition ? ` ${resume.edition}` : ''} au format texte : ${resume.codes} codes dans cim10-pmsi.csv`);
+    const recente = Math.max(...Object.keys(EDITIONS_TEXTE).map(Number));
+    if (!values.edition && !values.source && recente > edition) journal(`l'édition ${recente} existe au format texte, sans hiérarchie ni rubriques : --edition ${recente}`);
     return 0;
   }
 

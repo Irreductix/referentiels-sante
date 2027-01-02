@@ -11,7 +11,7 @@ import { JEUX, URL_STABLES, trouverRessource } from '../finess/sources.js';
 import { TABLES, urlTable } from '../nos/index.js';
 import { ARCHIVES, trouverArchive } from '../ghs/index.js';
 import { trouverArchives, ARCHIVES_CONNUES } from '../ccam/index.js';
-import { EDITIONS } from '../cim10/index.js';
+import { EDITIONS, EDITIONS_TEXTE } from '../cim10/index.js';
 import { FICHIERS, BASE as BASE_BDPM, PAGE as PAGE_BDPM, lireDatesMiseAJour } from '../bdpm/index.js';
 import { SOURCES, VERSIONS_CONNUES, trouverFichiers } from '../cnam/index.js';
 import { trouverRessources as trouverCommunes, REPLIS as REPLIS_COMMUNES } from '../communes/index.js';
@@ -138,6 +138,9 @@ export async function verifierCim10() {
   for (const [edition, url] of Object.entries(EDITIONS)) {
     const s = await sonder(url);
     r.push(controleFichier('cim10', `édition ${edition}`, s));
+  }
+  for (const [edition, url] of Object.entries(EDITIONS_TEXTE)) {
+    r.push(controleFichier('cim10', `édition ${edition}, format texte`, await sonder(url)));
   }
   return r;
 }

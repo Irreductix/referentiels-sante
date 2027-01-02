@@ -39,7 +39,7 @@ entrepôt de données ou un script.
 | **FINESS+** activités | ANS, data.gouv.fr | activités autorisées et exercées, statut, capacités autorisées et installées |
 | **NOS** | ANS, nomenclatures des objets de santé | toute table de référence (catégorie d'établissement, statut juridique, département…) en CSV et JSON |
 | **CCAM** | Assurance Maladie, base dBase en page de code DOS | actes avec libellés recollés et chapitres numérotés, activités, phases, prix par grille tarifaire, modificateurs, notes |
-| **CIM-10 FR à usage PMSI** | ATIH, fichiers ClaML annuels | codes avec hiérarchie (chapitre, bloc, catégorie), inclusions, exclusions, notes, variantes françaises |
+| **CIM-10 FR à usage PMSI** | ATIH, fichiers ClaML annuels, kit au format texte pour 2027 | codes avec hiérarchie (chapitre, bloc, catégorie), inclusions, exclusions, notes, variantes françaises ; pour 2027, codes, libellés et restrictions d'usage dans le PMSI (MCO et HAD, SMR, psychiatrie) |
 | **Médicaments** | Base de données publique des médicaments (Licence Ouverte) | spécialités, présentations CIP, compositions, avis SMR et ASMR, génériques, conditions de prescription, disponibilité |
 | **NABM, LPP, UCD** | Assurance Maladie, tables dBase | biologie, dispositifs et prestations, unités communes de dispensation, en CSV UTF-8 |
 | **NGAP** | Assurance Maladie, document Word communiqué sur demande (PDF seul en ligne) | actes avec coefficient, lettre clé et accord préalable, et plan de la nomenclature, en CSV |
@@ -112,6 +112,7 @@ npx referentiels-sante finess --activites
 npx referentiels-sante nos TRE_R66-CategorieEtablissement TRE_R72-FinessStatutJuridique
 npx referentiels-sante ccam                    # data/ccam : actes, activités, phases, tarifs, chapitres, notes
 npx referentiels-sante cim10 --edition 2025    # data/cim10 : 11 969 codes avec hiérarchie et rubriques
+npx referentiels-sante cim10 --edition 2027    # data/cim10 : 42 901 codes et leurs restrictions PMSI (format texte)
 npx referentiels-sante bdpm                    # data/bdpm : dix fichiers de la base des médicaments
 npx referentiels-sante communes                # data/communes : code officiel géographique de l'INSEE, pour lire les codes commune de FINESS
 npx referentiels-sante nabm                    # idem lpp, ucd
@@ -210,7 +211,7 @@ src/
   finess/convertir.js   orchestration en flux
   nos/index.js          tables NOS (.tabs) vers concepts normalisés
   ccam/index.js         base dBase CCAM vers synthèse et tables
-  cim10/index.js        ClaML vers codes hiérarchisés
+  cim10/index.js        ClaML vers codes hiérarchisés, kit texte vers codes et restrictions PMSI
   bdpm/index.js         fichiers tabulés de la base des médicaments
   cnam/index.js         NABM, LPP, UCD depuis les pages de codage de l'Assurance Maladie
   ghs/index.js          archives tarifaires ATIH

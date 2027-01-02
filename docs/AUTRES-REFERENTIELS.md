@@ -4,13 +4,18 @@
 
 Source : fichiers ClaML publiés chaque année par l'ATIH avec l'édition de la
 CIM-10 FR (2024 et 2025 disponibles au moment de la publication ; l'édition
-2026 n'est encore diffusée qu'en PDF). La classification appartient à l'OMS et
-à l'ATIH : l'outil convertit le fichier téléchargé et ne redistribue rien.
+2026 n'est diffusée qu'en PDF), et, pour 2027, le kit de nomenclature au format
+texte. La classification appartient à l'OMS et à l'ATIH : l'outil convertit le
+fichier téléchargé et ne redistribue rien.
 
 ```bash
 referentiels-sante cim10 --edition 2025
+referentiels-sante cim10 --edition 2027                       # kit au format texte, voir plus bas
 referentiels-sante cim10 --source cim10fr2026syst_claml.zip   # un fichier récupéré à la main
 ```
+
+Sans `--edition`, la commande convertit la dernière édition publiée en ClaML,
+pour que ses fichiers ne changent pas de forme d'une année à l'autre.
 
 `cim10-codes.csv` et `cim10-codes.json`, une ligne par classe :
 
@@ -25,6 +30,29 @@ referentiels-sante cim10 --source cim10fr2026syst_claml.zip   # un fichier récu
 | variantes | Label@variants | FM pour les extensions françaises, OMS pour la classification d'origine |
 | inclusions, exclusions, notes, definitions | Rubric kind=inclusion, exclusion, note, definition | plusieurs rubriques séparées par ` \| ` ; les renvois (I23.-) sont conservés en texte |
 | nb_sous_classes, sous_classes | SubClass@code | |
+
+### Édition 2027 : le kit au format texte
+
+Pour 2027, l'ATIH publie la nomenclature dans son kit au format texte
+(`LIBCIM10MULTI.TXT`, Windows-1252, six champs séparés par des barres
+verticales), sans ClaML. Le kit ne donne ni la hiérarchie ni les inclusions,
+exclusions et notes ; il donne en revanche, pour chaque code, ses restrictions
+d'usage dans le PMSI, absentes du ClaML. La commande écrit `cim10-pmsi.csv` et
+`cim10-pmsi.json` (42 901 codes en 2027, dont les extensions du chapitre 20) :
+
+| Colonne | Origine | Remarque |
+|---|---|---|
+| code | code du fichier, point remis après le troisième caractère | écrit comme dans le ClaML : A00.0, C16.9+0, Z51.02 |
+| code_pmsi | code du fichier, sans point | tel qu'il s'écrit dans les RUM |
+| categorie | trois premiers caractères | |
+| libelle, libelle_court | libellé complet, libellé court | recopiés tels quels |
+| type_mco_had, type_mco_had_libelle | type MCO/HAD | 0 pas de restriction ; 1 interdit en DP et DR, autorisé ailleurs ; 2 interdit en DP et DR, cause externe de morbidité ; 3 interdit en DP, DR et DA (catégorie non vide ou code père) ; 4 interdit en DP, autorisé ailleurs |
+| profil_smr | profil SMR, trois lettres O ou N | recopié tel quel : la notice de l'ATIH numérote ses positions de façon ambiguë (finalité principale de prise en charge, manifestation morbide principale, affection étiologique, diagnostic associé pour trois caractères) |
+| type_psy, type_psy_libelle | type PSY | 0 pas de restriction ; 1 interdit en DP ; 3 interdit en DP et DA (catégorie non vide ou code père) |
+| suppression | marque de l'ATIH en tête du libellé | `SU17` pour « *** SU17 *** Dengue » : code supprimé de la classification mais gardé dans le fichier, toujours interdit en DP, DR et DA (401 codes en 2027) |
+
+Les codes que le ClaML écrit avec un tiret comme modèle (`M62.8-0`) sont écrits
+un par un dans le kit (`M62.800`, `M62.810`, et ainsi de suite).
 
 ## Base de données publique des médicaments (ANSM, HAS, UNCAM)
 
@@ -207,7 +235,8 @@ lettres clés ne figure pas dans la NGAP : elle relève des conventions.
 
 - **NGAP à jour** : le document Word que lit la commande `ngap` n'est pas en
   ligne ; chaque version doit être demandée à l'Assurance Maladie.
-- **CIM-10 FR 2026** en ClaML, dès que l'ATIH la publie.
+- **CIM-10 FR 2026 et 2027** en ClaML, dès que l'ATIH les publie ; l'édition
+  2026 n'existe qu'en PDF, l'édition 2027 est lue dans le kit au format texte.
 - Les fichiers texte à longueur fixe « TOT » de la LPP et des UCD (mêmes
   données que les DBF, autre format) ne sont pas lus.
 - Le fichier des médicaments d'intérêt thérapeutique majeur (`CIS_MITM.txt`),
