@@ -1,6 +1,6 @@
 # Journal des versions
 
-## Prochaine version
+## 0.10.0 (janvier 2027)
 
 - Commandes `nabm`, `lpp` et `ucd` : les fichiers sont cherchés d'abord dans les jeux de la CNAM sur data.gouv.fr, où l'Assurance Maladie publie les mêmes tables DBF. Le serveur codage.ext.cnamts.fr ne répond plus depuis fin décembre 2026 (ticket #22) ; ses pages restent essayées en secours, avant la dernière version connue. L'empreinte SHA-1 publiée sur data.gouv.fr est contrôlée après le téléchargement. Les noms et les colonnes des CSV produits ne changent pas.
 - Commande `cim10 --edition 2027` : l'ATIH ne publie pas l'édition 2027 en ClaML mais dans son kit de nomenclature au format texte. La commande le lit et écrit `cim10-pmsi.csv` et `cim10-pmsi.json` : 42 901 codes, écrits comme dans le ClaML et sans point, avec leurs libellés et leurs restrictions d'usage dans le PMSI (type MCO/HAD, profil SMR, type PSY), absentes du ClaML. La colonne `suppression` repère les 401 codes supprimés de la classification que le fichier garde. `--source` accepte aussi ce kit ou son fichier `LIBCIM10MULTI.TXT`. Sans `--edition`, la commande convertit toujours la dernière édition ClaML (2025) et signale l'édition 2027.
