@@ -73,9 +73,9 @@ Tables utilisées pour FINESS+ :
 | | |
 |---|---|
 | Producteur | Caisse nationale de l'Assurance Maladie ; la CCAM est fixée par décisions de l'UNCAM publiées au Journal officiel |
-| Adresse | <https://www.ameli.fr/accueil-de-la-ccam/telechargement/fichiers-informatiques-nouvelle-structure/index.php> (archives DBF en trois parties, guide d'utilisation) |
+| Adresse | <https://www.data.gouv.fr/datasets/codage-nomenclature-ccam/> (jeu « Codage - Nomenclature CCAM » : archive DBF de chaque version, format NX, note de version, guide d'utilisation). Jusqu'à la version 84, page « Fichiers informatiques » d'ameli.fr, qui renvoie désormais vers <https://ameli-ccam.fr/> où ces fichiers ne sont plus proposés |
 | Format | dBase III, page de code DOS (CP850), tables historisées |
-| Licence | pas de licence explicite sur les fichiers ; la nomenclature elle-même est le contenu d'actes réglementaires. L'outil télécharge et convertit, ne redistribue pas. Une version communautaire existe sur data.gouv.fr (jeu « CCAM Ameli », Licence Ouverte 2.0) |
+| Licence | le jeu est publié sur data.gouv.fr sans licence précisée (« Licence non spécifiée »), à la différence de ceux de la NABM, de la LPP et des UCD ; la nomenclature elle-même est le contenu d'actes réglementaires. L'outil télécharge et convertit, ne redistribue pas. Une version communautaire existe sur data.gouv.fr (jeu « CCAM Ameli », Licence Ouverte 2.0) |
 
 ### CIM-10 FR à usage PMSI (ATIH)
 
@@ -113,8 +113,8 @@ Tables utilisées pour FINESS+ :
 
 Les commandes `finess`, `bdpm`, `ccam`, `cim10`, `ghs`, `nabm`, `lpp` et `ucd`
 écrivent un fichier `*-resume.json` avec la page d'origine ou le chemin du
-fichier téléchargé (pour la CCAM, le dossier des tables extraites et la
-version) et la date de conversion ; pour FINESS+, il donne aussi la date de
+fichier téléchargé (pour la CCAM, le dossier des tables extraites, la page du
+jeu sur data.gouv.fr et la version) et la date de conversion ; pour FINESS+, il donne aussi la date de
 génération du flux par l'ANS, et pour la base des médicaments la date de mise à
 jour affichée par la source. Les tables NOS portent leur date de mise à jour dans chaque fichier
 JSON. Les archives publiées chaque mois contiennent en plus `MENTION-SOURCE.txt`,

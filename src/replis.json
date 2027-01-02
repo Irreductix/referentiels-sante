@@ -32,11 +32,13 @@
     }
   },
   "ccam": {
-    "version": "08400",
-    "archives": [
-      "https://www.ameli.fr/fileadmin/user_upload/documents/CCAM08400_DBF_PART1.zip",
-      "https://www.ameli.fr/fileadmin/user_upload/documents/CCAM8400_DBF_PART2.zip",
-      "https://www.ameli.fr/fileadmin/user_upload/documents/CCAM08400_DBF_PART3.zip"
+    "version": "08500",
+    "fichiers": [
+      {
+        "nom": "CCAM_DBF_V8500.zip",
+        "url": "https://static.data.gouv.fr/resources/codage-nomenclature-ccam/20261202-070038/ccam-dbf-v8500.zip",
+        "sha1": "001171f41b85e075025d80b3bc77c50ba1046610"
+      }
     ]
   },
   "ghs": {

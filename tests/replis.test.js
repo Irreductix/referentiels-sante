@@ -21,7 +21,7 @@ const FIXE = {
     lpp: { version: '905', fichiers: [{ nom: 'LPP905.zip', url: 'http://exemple.fr/LPP905.zip' }] },
     ucd: { version: '00806', fichiers: [{ nom: 'ucd_total_00806.dbf', url: 'http://exemple.fr/ucd_total_00806.dbf' }] },
   },
-  ccam: { version: '08400', archives: ['https://exemple.fr/CCAM08400_DBF_PART1.zip'] },
+  ccam: { version: '08400', fichiers: [{ nom: 'ccam-dbf-v8400.zip', url: 'https://exemple.fr/ccam-dbf-v8400.zip' }] },
   ghs: {
     2024: 'https://exemple.fr/2024%20-%20ghs_web_20240301.zip',
     2025: 'https://exemple.fr/2025%20-%20ghs_web_20250301.zip',
@@ -34,7 +34,8 @@ test('les modules lisent leurs replis dans src/replis.json', () => {
   assert.equal(VERSIONS_CONNUES, REPLIS.cnam);
   assert.equal(ARCHIVES_CONNUES, REPLIS.ccam);
   assert.equal(ARCHIVES, REPLIS.ghs);
-  assert.ok(ARCHIVES_CONNUES.archives.length >= 1);
+  assert.ok(ARCHIVES_CONNUES.fichiers.length >= 1);
+  for (const f of ARCHIVES_CONNUES.fichiers) assert.match(f.sha1, /^[0-9a-f]{40}$/, f.nom);
   for (const url of Object.values(ARCHIVES)) assert.match(url, /ghs_web_\d{8}/);
   for (const nom of ['nabm', 'lpp', 'ucd']) assert.match(REPLIS.cnam[nom].version, /^\d+$/, nom);
 });
@@ -62,7 +63,8 @@ function lecteurs({ lpp = '905', ucd = '00806', ghs2027 = null, ccam = null } = 
   return {
     cnam: async (nom) => (nom === 'nabm' ? { ...FIXE.cnam.nabm, repli: true }
       : { version: cnam[nom], fichiers: [{ nom: `${nom}${cnam[nom]}.dbf`, url: `http://exemple.fr/${nom}${cnam[nom]}.dbf` }], repli: false }),
-    ccam: async () => (ccam ? { version: ccam, archives: [`https://exemple.fr/CCAM${ccam}_PART1.zip`], repli: false } : { ...FIXE.ccam, repli: true }),
+    ccam: async () => (ccam ? { version: ccam, fichiers: [{ nom: `ccam-dbf-v${ccam}.zip`, url: `https://exemple.fr/ccam-dbf-v${ccam}.zip`, sha1: 'a'.repeat(40) }], repli: false }
+      : { ...FIXE.ccam, repli: true }),
     ghs: async (annee) => (FIXE.ghs[annee] ? { url: FIXE.ghs[annee], repli: false }
       : ghs2027 && annee === 2027 ? { url: ghs2027, repli: false } : { url: undefined, repli: true }),
     sonder: async (url) => (url.includes('casse') ? { statut: 404, ok: false } : zip),
@@ -90,6 +92,7 @@ test('replis : nouvelles versions retenues et écrites, campagne GHS suivante aj
   assert.equal(ecrit.cnam.lpp.fichiers[0].url, 'http://exemple.fr/lpp906.dbf');
   assert.equal(ecrit.cnam.ucd.version, '00806');
   assert.equal(ecrit.ccam.version, '08500');
+  assert.deepEqual(ecrit.ccam.fichiers, [{ nom: 'ccam-dbf-v08500.zip', url: 'https://exemple.fr/ccam-dbf-v08500.zip', sha1: 'a'.repeat(40) }]);
   assert.equal(ecrit.ghs['2027'], 'https://exemple.fr/2027%20-%20ghs_web_20270301.zip');
   assert.ok(readFileSync(fichier, 'utf8').endsWith('}\n'));
   assert.equal(FIXE.cnam.lpp.version, '905', 'le jeu de replis de départ n’est pas modifié');
@@ -110,9 +113,9 @@ test('replis : une version dont un fichier ne répond pas est écartée, une arc
 
 test('replis : une page qui lève une erreur n’arrête pas les autres sources', async () => {
   const l = lecteurs({ lpp: '906' });
-  l.ccam = async () => { throw new Error('ameli injoignable'); };
+  l.ccam = async () => { throw new Error('data.gouv.fr injoignable'); };
   const bilan = await actualiserReplis({ replis: fixe(), lecteurs: l });
   assert.deepEqual(bilan.changements.map((c) => c.source), ['lpp']);
-  assert.deepEqual(bilan.ecartees, [{ source: 'ccam', motif: 'ameli injoignable' }]);
+  assert.deepEqual(bilan.ecartees, [{ source: 'ccam', motif: 'data.gouv.fr injoignable' }]);
   assert.equal(bilan.ecrit, false);
 });

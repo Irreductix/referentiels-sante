@@ -53,7 +53,7 @@ export async function recupererTexte(url) {
 
 /**
  * Lit une page quel que soit son code de réponse. Certains sites servent une page
- * complète sous un code d'erreur (ameli répond 500 avec la liste des archives CCAM) :
+ * complète sous un code d'erreur (ameli.fr l'a fait pour la liste des archives CCAM) :
  * c'est à l'appelant de juger sur le contenu.
  */
 export async function recupererPage(url) {

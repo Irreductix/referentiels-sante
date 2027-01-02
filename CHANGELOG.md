@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.10.1 (janvier 2027)
+
+- Commande `ccam` : l'archive DBF est téléchargée dans le jeu « Codage - Nomenclature CCAM » de la CNAM sur data.gouv.fr, où l'Assurance Maladie publie la version 85. La page d'ameli.fr renvoie désormais vers ameli-ccam.fr, qui ne propose plus ces fichiers, et les archives de la version 84 gardées en repli ne répondaient plus : la commande échouait (ticket #23). L'empreinte SHA-1 publiée sur data.gouv.fr est contrôlée après le téléchargement. La nouvelle archive contient deux archives ; les tables `TBnn`, copies des tables `R_TBnn`, ne sont pas extraites, si bien que les 72 tables et les CSV produits gardent leurs noms et leurs colonnes. `ccam-resume.json` dit d'où viennent les fichiers (`origine`, `page`, `fichiersSources`) et quand la Cnam les a mis en ligne (`publie`). Le jeu étant publié sans licence précisée, la CCAM convertie ne rejoint pas la publication mensuelle.
+- Surveillance du lundi : la CCAM se vérifie désormais depuis les serveurs de GitHub comme les autres sources, et sa version de repli (adresse et empreinte dans `src/replis.json`) se met à jour par la même pull request.
+- Pour qui appelle le module : `trouverArchives` et `preparerDbf` renvoient `fichiers` (nom, adresse, empreinte) à la place de `archives`.
+
 ## 0.10.0 (janvier 2027)
 
 - Commandes `nabm`, `lpp` et `ucd` : les fichiers sont cherchés d'abord dans les jeux de la CNAM sur data.gouv.fr, où l'Assurance Maladie publie les mêmes tables DBF. Le serveur codage.ext.cnamts.fr ne répond plus depuis fin décembre 2026 (ticket #22) ; ses pages restent essayées en secours, avant la dernière version connue. L'empreinte SHA-1 publiée sur data.gouv.fr est contrôlée après le téléchargement. Les noms et les colonnes des CSV produits ne changent pas.

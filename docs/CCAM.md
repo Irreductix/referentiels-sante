@@ -6,12 +6,25 @@ en page de code DOS (CP850), historisée : chaque acte, activité ou phase
 apparaît une fois par date de modification. La documentation officielle est le
 « Guide d'utilisation des fichiers DBF » téléchargeable avec les archives.
 
-L'outil télécharge les trois archives de la version courante depuis la page
-« Fichiers informatiques » d'ameli.fr (avec repli sur la dernière version
-connue si la page est indisponible), extrait les tables en flux, puis produit
-des fichiers de synthèse où seule la version la plus récente de chaque code est
-retenue. L'option `--brut` convertit en plus chaque table telle quelle dans
-`brut/`.
+L'outil télécharge l'archive de la version courante dans le jeu « Codage -
+Nomenclature CCAM » que l'Assurance Maladie tient sur data.gouv.fr
+(<https://www.data.gouv.fr/datasets/codage-nomenclature-ccam/>), contrôle son
+empreinte SHA-1, extrait les tables en flux, puis produit des fichiers de
+synthèse où seule la version la plus récente de chaque code est retenue. Si
+data.gouv.fr ne répond pas, il se rabat sur la dernière version connue.
+L'option `--brut` convertit en plus chaque table telle quelle dans `brut/`.
+`ccam-resume.json` dit d'où viennent les fichiers (`origine`, `page`,
+`fichiersSources`) et quand l'Assurance Maladie les a mis en ligne (`publie`).
+
+Jusqu'à la version 84, les archives venaient de la page « Fichiers
+informatiques » d'ameli.fr. Cette page renvoie depuis vers le site
+ameli-ccam.fr, qui ne les propose plus. L'archive de data.gouv.fr contient
+deux archives : les 72 tables `R_*` et les tables de base `TBnn`. Ces dernières
+sont des copies des tables `R_TBnn` et ne sont pas extraites : les tables et
+les fichiers produits gardent les mêmes noms qu'avant.
+
+Qui a déjà les tables sur son poste les convertit sans téléchargement avec
+`--dossier-dbf <dossier>`.
 
 ## La CCAM à une date donnée
 

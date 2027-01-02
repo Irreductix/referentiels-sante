@@ -47,8 +47,8 @@ export async function actualiserReplis({ ecrire = false, fichier = FICHIER_REPLI
   await essayer('ccam', async () => {
     const c = await lire.ccam({ journal });
     if (c.repli || c.version === replis.ccam.version) return;
-    await proposer('ccam', replis.ccam.version, c.version, c.archives, () => {
-      replis.ccam = { version: c.version, archives: c.archives };
+    await proposer('ccam', replis.ccam.version, c.version, c.fichiers.map((f) => f.url), () => {
+      replis.ccam = { version: c.version, fichiers: c.fichiers.map(({ nom, url, sha1 }) => (sha1 ? { nom, url, sha1 } : { nom, url })) };
     });
   });
 

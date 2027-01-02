@@ -147,12 +147,12 @@ repasse.
 Chaque ligne porte l'un de trois états. `OK` et `ECHEC` parlent d'eux-mêmes.
 `AVERT` signale ce qui mérite un œil sans être une panne : un fichier qui répond
 403, parce que certains sites refusent les serveurs d'intégration continue tout
-en servant les mêmes fichiers à un poste en France (la CCAM d'ameli) ; ou une
+en servant les mêmes fichiers à un poste en France ; ou une
 page servie sous un code d'erreur mais complète, que l'outil lit quand même ;
 ou une version de repli en retard sur la page mais dont les fichiers se
 téléchargent encore. Un repli dont les fichiers ne répondent plus est un échec.
 Lancée depuis un poste de l'établissement, la commande voit ce que la CI ne
-peut pas voir : c'est le bon endroit pour vérifier la CCAM.
+peut pas voir.
 
 ## Mettre à jour les versions de repli
 
@@ -168,9 +168,7 @@ répondent. Le workflow hebdomadaire la lance avec `--ecrire` : s'il y a du
 changement, il passe les tests et ouvre, ou met à jour, une pull request
 « Versions de repli à mettre à jour » ; il suffit de la fusionner. Si
 l'organisation interdit aux workflows d'ouvrir des pull requests, il ouvre à la
-place un ticket « replis » avec le lien pour la créer. La CCAM,
-refusée aux serveurs d'intégration continue, se met à jour depuis un poste en
-France avec la même commande.
+place un ticket « replis » avec le lien pour la créer.
 
 ## NGAP (`ngap`)
 

@@ -17,62 +17,98 @@
  */
 
 import { join, basename } from 'node:path';
-import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 
-import { telecharger, recupererPage } from '../commun/telecharger.js';
+import { recupererTexte } from '../commun/telecharger.js';
 import { extraireZip } from '../commun/zip.js';
+import { apiJeu, pageJeu, choisirArchiveCnam, telechargerVerifie } from '../commun/datagouv.js';
 import { lireDbf, chargerDbf, lireEnteteDbf } from '../commun/dbf.js';
 import { EcrivainCsv } from '../commun/csv.js';
 import { texte } from '../commun/dates.js';
 import { REPLIS } from '../replis.js';
 
-export const PAGE_TELECHARGEMENT = 'https://www.ameli.fr/accueil-de-la-ccam/telechargement/fichiers-informatiques-nouvelle-structure/index.php';
-const BASE = 'https://www.ameli.fr';
+// Jeu « Codage - Nomenclature CCAM » de la CNAM sur data.gouv.fr. L'Assurance Maladie y publie
+// les archives DBF depuis la version 85 : la page « Fichiers informatiques » d'ameli.fr renvoie
+// désormais vers ameli-ccam.fr, qui ne propose plus ces fichiers.
+export const JEU = 'codage-nomenclature-ccam';
+export const PAGE_TELECHARGEMENT = pageJeu(JEU);
+// CCAM_DBF_V8500.zip, ccam-dbf-v8400.zip : l'écriture du titre change d'une version à l'autre.
+const ARCHIVE = /^ccam[_-]dbf[_-]v(\d+)\.zip$/i;
 
-// Dernière version connue (src/replis.json), utilisée si la page ameli est injoignable.
+/** Même écriture que dans les fichiers de l'Assurance Maladie (CCAM08500.zip) : « 8500 » et « 85 » donnent 08500. */
+export const ecrireVersion = (chiffres) => String(Number(chiffres) * (String(chiffres).length <= 2 ? 100 : 1)).padStart(5, '0');
+
+// Dernière version connue (src/replis.json), utilisée si data.gouv.fr est injoignable.
 export const ARCHIVES_CONNUES = REPLIS.ccam;
 
+/** Choisit, dans la fiche data.gouv.fr du jeu, l'archive DBF de la version la plus récente. */
+export const choisirArchive = (fiche) => choisirArchiveCnam(fiche, { jeu: JEU, motif: ARCHIVE, ecrireVersion });
+
 /**
- * Repère sur la page ameli les archives DBF de la version courante. La page est
- * lue même servie sous un code d'erreur : ameli répond 500 avec le contenu complet.
+ * Trouve l'archive DBF de la version courante : sur data.gouv.fr, sinon la dernière version connue.
+ * Renvoie { version, fichiers: [{ nom, url, sha1 }], publie, page, origine, repli }.
  */
-export async function trouverArchives({ journal = () => {}, lirePage = recupererPage } = {}) {
-  let page;
+export async function trouverArchives({ journal = () => {}, lire = recupererTexte } = {}) {
   try {
-    page = await lirePage(PAGE_TELECHARGEMENT);
+    const t = choisirArchive(JSON.parse(await lire(apiJeu(JEU))));
+    journal(`CCAM version ${t.version} sur data.gouv.fr`);
+    return { ...t, page: PAGE_TELECHARGEMENT, origine: 'data.gouv.fr', repli: false };
   } catch (erreur) {
-    journal(`page ameli injoignable (${erreur.message}), utilisation de la version connue ${ARCHIVES_CONNUES.version}`);
-    return { ...ARCHIVES_CONNUES, repli: true };
+    journal(`data.gouv.fr (${erreur.message}) : utilisation de la version connue ${ARCHIVES_CONNUES.version}`);
+    return { ...ARCHIVES_CONNUES, publie: null, page: PAGE_TELECHARGEMENT, origine: 'version connue', repli: true, statut: erreur.statut };
   }
-  const urls = [...page.texte.matchAll(/href="([^"]*\/CCAM0?(\d{4,5})_DBF_PART(\d)\.zip)"/gi)]
-    .map((m) => ({ url: m[1].startsWith('http') ? m[1] : BASE + m[1], version: m[2].padStart(5, '0'), partie: Number(m[3]) }))
-    .sort((a, b) => a.partie - b.partie);
-  if (!urls.length) {
-    journal(`aucune archive reconnue sur la page ameli (${page.statut}), utilisation de la version connue ${ARCHIVES_CONNUES.version}`);
-    return { ...ARCHIVES_CONNUES, repli: true, statut: page.statut };
-  }
-  const version = urls[0].version;
-  journal(`CCAM version ${version} : ${urls.length} archives`);
-  return { version, archives: urls.filter((u) => u.version === version).map((u) => u.url), repli: false, statut: page.statut };
 }
 
 /**
- * Télécharge et extrait les DBF dans le cache. Renvoie le dossier des DBF et la version.
+ * Dépose dans `dossier` les tables DBF d'une archive, y compris celles d'archives imbriquées.
+ * Depuis la version 85, l'archive contient un dossier avec CCAM<version>.zip (les tables R_*)
+ * et CCAMTB<version>.zip (les tables de base TBnn). Les TBnn sont des copies des tables R_TBnn :
+ * elles ne sont pas déposées, pour que la liste des tables reste celle des versions précédentes.
+ * @returns {Promise<string[]>} noms des tables déposées
  */
-export async function preparerDbf({ cache = '.cache', forcer = false, journal = () => {}, archives } = {}) {
-  let version = 'locale';
-  let liste = archives;
-  if (!liste) ({ version, archives: liste } = await trouverArchives({ journal }));
-  const dossier = join(cache, 'ccam', version, 'dbf');
-  const dejaExtrait = existsSync(dossier) && readdirSync(dossier).some((f) => /\.dbf$/i.test(f));
-  if (dejaExtrait && !forcer) { journal(`DBF déjà extraits : ${dossier}`); return { dossier, version }; }
-  for (const url of liste) {
-    const chemin = join(cache, 'ccam', version, basename(url));
-    await telecharger(url, chemin, { forcer, journal });
-    journal(`extraction : ${basename(url)}`);
-    await extraireZip(chemin, dossier, { filtre: (n) => /\.dbf$/i.test(n) });
+export async function extraireTables(archive, dossier) {
+  const travail = `${dossier}-extraction`;
+  rmSync(travail, { recursive: true, force: true });
+  const tables = [];
+  const ouvrir = async (chemin, destination, profondeur) => {
+    const ecrits = await extraireZip(chemin, destination, { filtre: (n) => /\.(dbf|zip)$/i.test(n) });
+    for (const [i, f] of ecrits.entries()) {
+      if (/\.dbf$/i.test(f)) tables.push(f);
+      else if (profondeur < 3) await ouvrir(f, join(destination, `archive-${i}`), profondeur + 1);
+    }
+  };
+  await ouvrir(archive, travail, 0);
+  const noms = new Set(tables.map((t) => basename(t).toLowerCase()));
+  mkdirSync(dossier, { recursive: true });
+  const deposees = [];
+  for (const t of tables) {
+    const nom = basename(t);
+    if (noms.has(`r_${nom.toLowerCase()}`)) continue;
+    renameSync(t, join(dossier, nom));
+    deposees.push(nom);
   }
-  return { dossier, version };
+  rmSync(travail, { recursive: true, force: true });
+  return deposees;
+}
+
+/**
+ * Télécharge et extrait les DBF dans le cache. Renvoie le dossier des DBF, la version et l'origine des fichiers.
+ * `fichiers` ([{ nom, url, sha1 }]) ou `archives` (adresses) imposent d'autres archives que celles de la version courante.
+ */
+export async function preparerDbf({ cache = '.cache', forcer = false, journal = () => {}, fichiers, archives } = {}) {
+  const imposes = fichiers ?? archives?.map((url) => ({ nom: basename(url), url }));
+  const trouve = imposes ? { version: 'locale', fichiers: imposes } : await trouverArchives({ journal });
+  const dossierVersion = join(cache, 'ccam', trouve.version);
+  const dossier = join(dossierVersion, 'dbf');
+  const dejaExtrait = existsSync(dossier) && readdirSync(dossier).some((f) => /\.dbf$/i.test(f));
+  if (dejaExtrait && !forcer) { journal(`DBF déjà extraits : ${dossier}`); return { ...trouve, dossier }; }
+  for (const f of trouve.fichiers) {
+    const chemin = join(dossierVersion, f.nom);
+    await telechargerVerifie(f, chemin, { forcer, journal });
+    journal(`extraction : ${f.nom}`);
+    await extraireTables(chemin, dossier);
+  }
+  return { ...trouve, dossier };
 }
 
 const cheminTable = (dossier, nom) => {
@@ -178,8 +214,9 @@ export const COLONNES_NOTES = ['code_acte', 'ordre', 'type_note', 'type_note_lib
  * @param {string} [o.version]
  * @param {boolean} [o.brut] convertir aussi chaque table telle quelle dans sortie/brut
  * @param {string} [o.dateReference] AAAA-MM-JJ : synthèse telle qu'en vigueur à cette date (défaut : la plus récente)
+ * @param {object} [o.provenance] d'où viennent les fichiers (page, origine, publie, fichiersSources), recopié dans le résumé
  */
-export async function convertirDbf({ dossierDbf, sortie, version = null, brut = false, dateReference = null, journal = () => {} }) {
+export async function convertirDbf({ dossierDbf, sortie, version = null, brut = false, dateReference = null, provenance = {}, journal = () => {} }) {
   if (dateReference && !/^\d{4}-\d{2}-\d{2}$/.test(dateReference)) throw new Error(`date de référence invalide : ${dateReference} (attendu AAAA-MM-JJ)`);
   mkdirSync(sortie, { recursive: true });
   const debut = Date.now();
@@ -356,7 +393,7 @@ export async function convertirDbf({ dossierDbf, sortie, version = null, brut = 
   }
 
   const resume = {
-    source: dossierDbf, version, dateReference, converti: new Date().toISOString(), dureeSecondes: Math.round((Date.now() - debut) / 100) / 10,
+    source: dossierDbf, ...provenance, version, dateReference, converti: new Date().toISOString(), dureeSecondes: Math.round((Date.now() - debut) / 100) / 10,
     actes: actes.size, versionsActes, activites: activites.size, phases: phases.size, tarifsGrilles: nbTarifs,
     activitesModificateurs: nbActModif, chapitres: arbre.size, notes: nbNotes, tablesBrutes,
     fichiers: ['ccam-actes.csv', 'ccam-activites.csv', 'ccam-phases.csv', 'ccam-tarifs-grilles.csv', 'ccam-modificateurs.csv',
@@ -387,9 +424,9 @@ export async function convertirTableDbf(chemin, dossierSortie, { encodage = 'cp8
 }
 
 /** Téléchargement, extraction et conversion en une étape. */
-export async function exporterCcam({ sortie = 'data/ccam', cache = '.cache', forcer = false, brut = false, dateReference = null, dossierDbf, archives, journal = () => {} }) {
-  let dossier = dossierDbf;
-  let version = null;
-  if (!dossier) ({ dossier, version } = await preparerDbf({ cache, forcer, journal, archives }));
-  return convertirDbf({ dossierDbf: dossier, sortie, version, brut, dateReference, journal });
+export async function exporterCcam({ sortie = 'data/ccam', cache = '.cache', forcer = false, brut = false, dateReference = null, dossierDbf, fichiers, archives, journal = () => {} }) {
+  if (dossierDbf) return convertirDbf({ dossierDbf, sortie, brut, dateReference, journal });
+  const t = await preparerDbf({ cache, forcer, journal, fichiers, archives });
+  const provenance = { page: t.page ?? null, origine: t.origine ?? null, publie: t.publie ?? null, fichiersSources: t.fichiers.map((f) => f.nom) };
+  return convertirDbf({ dossierDbf: t.dossier, sortie, version: t.version, brut, dateReference, provenance, journal });
 }

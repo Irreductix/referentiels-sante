@@ -126,9 +126,7 @@ npx referentiels-sante --aide
 Les sources sont des pages web, pas des API : elles changent sans prévenir.
 `verifier` contrôle chaque semaine en intégration continue que les pages ont
 encore la forme attendue, que chaque fichier répond, et que les adresses de
-repli embarquées sont à jour ; un échec ouvre un ticket. La CCAM fait exception :
-le site de l'Assurance Maladie refuse les serveurs d'intégration continue, un
-simple avertissement le signale, et elle se vérifie depuis un poste (voir
+repli embarquées sont à jour ; un échec ouvre un ticket (voir
 [docs/AUTRES-REFERENTIELS.md](docs/AUTRES-REFERENTIELS.md)). Quand une source
 publie une nouvelle version, la même tâche ouvre une pull request qui met à jour
 les replis (`npx referentiels-sante replis`), ou un ticket avec le lien pour

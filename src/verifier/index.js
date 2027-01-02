@@ -57,9 +57,10 @@ export function controleRepli(source, controle, page, repli, sondes = []) {
 
 /**
  * Un 403 dit seulement que cette adresse est refusée, pas que le fichier a disparu :
- * ameli refuse les serveurs d'intégration continue et sert les mêmes fichiers à un
- * poste en France. On le signale sans le compter en échec, sinon la CCAM crierait
- * chaque lundi et plus personne ne lirait le ticket.
+ * certains sites refusent les serveurs d'intégration continue et servent les mêmes
+ * fichiers à un poste en France (ameli.fr le faisait pour la CCAM). On le signale sans
+ * le compter en échec, sinon la source crierait chaque lundi et plus personne ne lirait
+ * le ticket.
  */
 export function controleFichier(source, controle, s) {
   if (s.statut === 403) return resultat(source, controle, true, "403 : refusé depuis cette adresse, non vérifiable d'ici", true);
@@ -121,14 +122,14 @@ export async function verifierCcam() {
   const r = [];
   const journal = [];
   const trouve = await trouverArchives({ journal: (m) => journal.push(m) });
-  r.push(controlePage('ccam', 'page ameli', trouve, journal.join(' ; ')));
+  const detail = trouve.repli ? journal.join(' ; ') : `${trouve.origine} : version ${trouve.version}, ${trouve.fichiers.length} fichier(s)`;
+  r.push(controlePage('ccam', 'fichiers courants', trouve, detail));
   if (!trouve.repli) {
-    const sondes = trouve.version === ARCHIVES_CONNUES.version ? [] : await sonderTout(ARCHIVES_CONNUES.archives);
+    const sondes = trouve.version === ARCHIVES_CONNUES.version ? [] : await sonderTout(ARCHIVES_CONNUES.fichiers.map((f) => f.url));
     r.push(controleRepli('ccam', 'version de repli à jour', trouve.version, ARCHIVES_CONNUES.version, sondes));
   }
-  for (const url of trouve.archives) {
-    const s = await sonder(url);
-    r.push(controleFichier('ccam', url.split('/').pop(), s));
+  for (const f of trouve.fichiers) {
+    r.push(controleFichier('ccam', f.nom, await sonder(f.url)));
   }
   return r;
 }

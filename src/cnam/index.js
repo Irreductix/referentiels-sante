@@ -12,19 +12,17 @@
  */
 
 import { join, basename } from 'node:path';
-import { createHash } from 'node:crypto';
-import { mkdirSync, readdirSync, readFileSync, writeFileSync, openSync, readSync, closeSync, copyFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, writeFileSync, openSync, readSync, closeSync, copyFileSync } from 'node:fs';
 
-import { telecharger, recupererTexte } from '../commun/telecharger.js';
+import { recupererTexte } from '../commun/telecharger.js';
 import { extraireZip } from '../commun/zip.js';
+import { ORGANISATION_CNAM, apiJeu, pageJeu, choisirArchiveCnam, empreinteSha1, telechargerVerifie } from '../commun/datagouv.js';
 import { convertirTableDbf } from '../ccam/index.js';
 import { documenterTable } from './colonnes.js';
 import { REPLIS } from '../replis.js';
 
 const HOTE = 'http://www.codage.ext.cnamts.fr';
-const DATAGOUV = 'https://www.data.gouv.fr';
-// Organisation « Caisse nationale de l'Assurance Maladie » sur data.gouv.fr.
-export const ORGANISATION_CNAM = '534fff5ca3a7292c64a77d1a';
+export { ORGANISATION_CNAM, empreinteSha1 };
 
 export const SOURCES = {
   nabm: {
@@ -64,22 +62,12 @@ export const VERSIONS_CONNUES = REPLIS.cnam;
 // Même écriture quelle que soit l'origine : LPP_DBF_00916.zip et LPP916.zip donnent 916, UCD_DBF_0816.zip donne 00816.
 export const ecrireVersion = (nom, chiffres) => String(Number(chiffres)).padStart(SOURCES[nom].chiffres, '0');
 
-export const pageDataGouv = (nom) => `${DATAGOUV}/datasets/${SOURCES[nom].jeu}/`;
+export const pageDataGouv = (nom) => pageJeu(SOURCES[nom].jeu);
 
 /** Choisit, dans la fiche data.gouv.fr d'un jeu, l'archive DBF de la version la plus récente. */
 export function choisirArchive(nom, fiche) {
   const source = SOURCES[nom];
-  if (fiche?.organization?.id !== ORGANISATION_CNAM) throw new Error(`le jeu ${source.jeu} n'est pas publié par la CNAM`);
-  const archives = (fiche.resources ?? [])
-    .map((r) => ({ r, m: String(r.title ?? '').match(source.archive) }))
-    .filter((x) => x.m && x.r.url)
-    .sort((a, b) => Number(b.m[1]) - Number(a.m[1]));
-  if (!archives.length) throw new Error(`aucune archive DBF dans le jeu ${source.jeu}`);
-  const { r, m } = archives[0];
-  const fichier = { nom: r.title, url: r.url };
-  if (r.checksum?.type === 'sha1' && r.checksum.value) fichier.sha1 = r.checksum.value.toLowerCase();
-  const publie = String(r.last_modified ?? r.created_at ?? '').slice(0, 10) || null;
-  return { version: ecrireVersion(nom, m[1]), fichiers: [fichier], publie };
+  return choisirArchiveCnam(fiche, { jeu: source.jeu, motif: source.archive, ecrireVersion: (chiffres) => ecrireVersion(nom, chiffres) });
 }
 
 function lirePageCnam(nom, html) {
@@ -101,7 +89,7 @@ export async function trouverFichiers(nom, { journal = () => {}, lire = recupere
   if (!source) throw new Error(`source inconnue : ${nom} (choix : ${Object.keys(SOURCES).join(', ')})`);
   const essais = [];
   try {
-    const fiche = JSON.parse(await lire(`${DATAGOUV}/api/1/datasets/${source.jeu}/`));
+    const fiche = JSON.parse(await lire(apiJeu(source.jeu)));
     const t = choisirArchive(nom, fiche);
     journal(`${source.libelle} : version ${t.version} sur data.gouv.fr`);
     return { ...t, page: pageDataGouv(nom), origine: 'data.gouv.fr', repli: false };
@@ -121,9 +109,6 @@ export async function trouverFichiers(nom, { journal = () => {}, lire = recupere
   journal(`${essais.join(' ; ')} : utilisation de la version connue ${VERSIONS_CONNUES[nom].version}`);
   return { ...VERSIONS_CONNUES[nom], page: pageDataGouv(nom), origine: 'version connue', essais, repli: true, statut };
 }
-
-/** Empreinte SHA-1 d'un fichier, pour la comparer à celle que publie data.gouv.fr. */
-export const empreinteSha1 = (chemin) => createHash('sha1').update(readFileSync(chemin)).digest('hex');
 
 const SIGNATURE_ZIP = Buffer.from('PK', 'latin1');
 
@@ -183,12 +168,7 @@ export async function exporterTableCnam(nom, { sortie, cache = '.cache', forcer 
   mkdirSync(dossierDbf, { recursive: true });
   for (const f of fichiers) {
     const chemin = join(dossierCache, f.nom);
-    await telecharger(f.url, chemin, { forcer, journal });
-    if (f.sha1 && empreinteSha1(chemin) !== f.sha1) {
-      journal(`${f.nom} : empreinte différente de celle de data.gouv.fr, nouveau téléchargement`);
-      await telecharger(f.url, chemin, { forcer: true, journal });
-      if (empreinteSha1(chemin) !== f.sha1) throw new Error(`${f.nom} : l'empreinte SHA-1 ne correspond pas à celle publiée sur data.gouv.fr`);
-    }
+    await telechargerVerifie(f, chemin, { forcer, journal });
     await deposerDbf(chemin, dossierDbf);
   }
   const dossierSortie = sortie ?? `data/${nom}`;

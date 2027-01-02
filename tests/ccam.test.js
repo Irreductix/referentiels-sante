@@ -1,12 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 
-import { convertirDbf, chapitres, concatener, convertirTableDbf, trouverArchives, ARCHIVES_CONNUES } from '../src/ccam/index.js';
+import { convertirDbf, chapitres, concatener, convertirTableDbf, trouverArchives, choisirArchive, ecrireVersion, extraireTables, preparerDbf, ARCHIVES_CONNUES } from '../src/ccam/index.js';
+import { ORGANISATION_CNAM } from '../src/commun/datagouv.js';
 import { lireCsv } from '../src/commun/csv.js';
 import { construireDbf } from './_dbf.js';
-import { dossierTemp } from './_util.js';
+import { dossierTemp, construireZip } from './_util.js';
 
 function ecrire(dossier, nom, champs, lignes) {
   writeFileSync(join(dossier, `${nom}.dbf`), construireDbf(champs, lignes));
@@ -145,25 +147,103 @@ test('convertirTableDbf convertit un DBF quelconque en CSV', async () => {
   assert.deepEqual(lignes[1], { code: '9105', libelle: 'Glycémie à jeun' });
 });
 
-const PAGE_AMELI = [1, 2, 3].map((n) => `<a href="/fileadmin/user_upload/documents/CCAM08400_DBF_PART${n}.zip">Partie ${n}</a>`).join('');
-const page = (texte, statut = 200) => async () => ({ statut, ok: statut < 400, texte });
+const ressource = (titre, fichier, sha1 = 'A'.repeat(40)) => ({
+  title: titre, last_modified: '2026-12-02T07:00:38.000000+00:00', checksum: { type: 'sha1', value: sha1 },
+  url: `https://static.data.gouv.fr/resources/codage-nomenclature-ccam/20261202-070038/${fichier}`,
+});
+// La fiche du jeu telle que la CNAM l'a remplie : titres d'écritures différentes, format NX à côté du DBF.
+const FICHE_CCAM = {
+  organization: { id: ORGANISATION_CNAM },
+  resources: [
+    { title: 'CAMNOTE V85 VF.pdf', url: 'https://static.data.gouv.fr/resources/codage-nomenclature-ccam/camnote-v85-vf.pdf' },
+    ressource('ccam_NX_V8500.tgz', 'ccam-nx-v8500.zip'),
+    ressource('ccam-dbf-v8400.zip', 'ccam-dbf-v8400.zip'),
+    ressource('CCAM_DBF_V8500.zip', 'ccam-dbf-v8500.zip', '001171F41B85E075025D80B3BC77C50BA1046610'),
+  ],
+};
 
-test('trouverArchives lit la page ameli même servie sous un code 500', async () => {
+test('trouverArchives retient sur data.gouv.fr l’archive DBF de la version la plus récente', async () => {
+  const lues = [];
   const journal = [];
-  const r = await trouverArchives({ lirePage: page(PAGE_AMELI, 500), journal: (m) => journal.push(m) });
-  assert.equal(r.version, '08400');
-  assert.equal(r.archives.length, 3);
-  assert.equal(r.repli, false, 'les liens sont là : ce n’est pas un repli');
-  assert.equal(r.statut, 500);
+  const r = await trouverArchives({ lire: async (url) => { lues.push(url); return JSON.stringify(FICHE_CCAM); }, journal: (m) => journal.push(m) });
+  assert.deepEqual(lues, ['https://www.data.gouv.fr/api/1/datasets/codage-nomenclature-ccam/']);
+  assert.equal(r.version, '08500');
+  assert.equal(r.repli, false);
+  assert.equal(r.origine, 'data.gouv.fr');
+  assert.equal(r.page, 'https://www.data.gouv.fr/datasets/codage-nomenclature-ccam/');
+  assert.equal(r.publie, '2026-12-02', 'date de mise en ligne par la CNAM');
+  assert.deepEqual(r.fichiers, [{
+    nom: 'CCAM_DBF_V8500.zip',
+    url: 'https://static.data.gouv.fr/resources/codage-nomenclature-ccam/20261202-070038/ccam-dbf-v8500.zip',
+    sha1: '001171f41b85e075025d80b3bc77c50ba1046610',
+  }]);
+  assert.match(journal[0], /version 08500 sur data\.gouv\.fr/);
 });
 
-test('trouverArchives se rabat sur la version connue sans lien ou sans page', async () => {
-  const sansLien = await trouverArchives({ lirePage: page('<p>rien</p>', 500) });
-  assert.equal(sansLien.repli, true);
-  assert.equal(sansLien.version, ARCHIVES_CONNUES.version);
-  assert.equal(sansLien.statut, 500);
+test('le numéro de version s’écrit sur cinq chiffres, comme dans les fichiers de l’Assurance Maladie', () => {
+  assert.equal(ecrireVersion('8500'), '08500');
+  assert.equal(ecrireVersion('8400'), '08400');
+  assert.equal(ecrireVersion('85'), '08500');
+  // Un titre sans numéro lisible : le nom du fichier dans l'adresse sert de repère.
+  const fiche = { ...FICHE_CCAM, resources: [{ ...ressource('Tables DBF', 'ccam-dbf-v8600.zip'), title: 'Tables DBF' }, ...FICHE_CCAM.resources] };
+  const t = choisirArchive(fiche);
+  assert.equal(t.version, '08600');
+  assert.equal(t.fichiers[0].nom, 'ccam-dbf-v8600.zip');
+});
 
-  const injoignable = await trouverArchives({ lirePage: async () => { throw new Error('réseau'); } });
+test('trouverArchives se rabat sur la version connue quand data.gouv.fr ne répond pas ou que le jeu n’est pas celui de la CNAM', async () => {
+  const journal = [];
+  const injoignable = await trouverArchives({ lire: async () => { throw Object.assign(new Error('réseau'), { statut: 503 }); }, journal: (m) => journal.push(m) });
   assert.equal(injoignable.repli, true);
-  assert.deepEqual(injoignable.archives, ARCHIVES_CONNUES.archives);
+  assert.equal(injoignable.origine, 'version connue');
+  assert.equal(injoignable.version, ARCHIVES_CONNUES.version);
+  assert.deepEqual(injoignable.fichiers, ARCHIVES_CONNUES.fichiers);
+  assert.equal(injoignable.statut, 503);
+  assert.match(journal[0], /data\.gouv\.fr \(réseau\) : utilisation de la version connue/);
+
+  const autre = await trouverArchives({ lire: async () => JSON.stringify({ ...FICHE_CCAM, organization: { id: 'autre' } }) });
+  assert.equal(autre.repli, true);
+  const vide = await trouverArchives({ lire: async () => JSON.stringify({ ...FICHE_CCAM, resources: [] }) });
+  assert.equal(vide.repli, true);
+});
+
+const dbfVide = () => construireDbf([{ nom: 'CODE', type: 'C', longueur: 2 }], [{ CODE: '01' }]);
+
+test('extraireTables ouvre les archives imbriquées de la version 85 et laisse les copies TBnn de côté', async () => {
+  const dossier = dossierTemp();
+  const tables = construireZip([
+    { nom: 'R_ACTE.dbf', contenu: dbfVide(), deflate: true },
+    { nom: 'R_TB01.dbf', contenu: dbfVide(), deflate: true },
+    { nom: 'R_ACTE.txt', contenu: '20261118\n08500\n' },
+  ]);
+  const tablesDeBase = construireZip([{ nom: 'TB01.dbf', contenu: dbfVide() }]);
+  const archive = join(dossier, 'CCAM_DBF_V8500.zip');
+  writeFileSync(archive, construireZip([
+    { nom: 'ccam-dbf-v8500/CCAM08500.zip', contenu: tables },
+    { nom: 'ccam-dbf-v8500/CCAMTB08500.zip', contenu: tablesDeBase },
+  ]));
+  const dbf = join(dossier, 'dbf');
+  const deposees = await extraireTables(archive, dbf);
+  assert.deepEqual(deposees.sort(), ['R_ACTE.dbf', 'R_TB01.dbf']);
+  assert.deepEqual(readdirSync(dbf).sort(), ['R_ACTE.dbf', 'R_TB01.dbf'], 'ni TB01.dbf (copie de R_TB01), ni fichier texte');
+  assert.equal(existsSync(`${dbf}-extraction`), false, 'le dossier de travail est retiré');
+});
+
+test('extraireTables lit aussi une archive dont les tables sont à la racine, comme avant la version 85', async () => {
+  const dossier = dossierTemp();
+  const archive = join(dossier, 'CCAM08400_DBF_PART1.zip');
+  writeFileSync(archive, construireZip([{ nom: 'R_ACTE.dbf', contenu: dbfVide() }, { nom: 'TB01.dbf', contenu: dbfVide() }]));
+  const deposees = await extraireTables(archive, join(dossier, 'dbf'));
+  assert.deepEqual(deposees.sort(), ['R_ACTE.dbf', 'TB01.dbf'], 'TB01 est gardée quand R_TB01 n’existe pas');
+});
+
+test('preparerDbf contrôle l’empreinte de l’archive du cache avant de l’extraire', async () => {
+  const cache = dossierTemp();
+  const contenu = construireZip([{ nom: 'R_ACTE.dbf', contenu: dbfVide() }]);
+  mkdirSync(join(cache, 'ccam', 'locale'), { recursive: true });
+  writeFileSync(join(cache, 'ccam', 'locale', 'essai.zip'), contenu);
+  const sha1 = createHash('sha1').update(contenu).digest('hex');
+  const r = await preparerDbf({ cache, fichiers: [{ nom: 'essai.zip', url: 'https://exemple.invalid/essai.zip', sha1 }] });
+  assert.equal(r.version, 'locale');
+  assert.deepEqual(readdirSync(r.dossier), ['R_ACTE.dbf']);
 });
